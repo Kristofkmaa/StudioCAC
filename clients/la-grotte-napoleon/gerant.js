@@ -24,15 +24,15 @@
   const date = j => new Date(j + "T00:00:00Z");
   const plusJours = (j, n) => new Date(date(j).getTime() + n * 864e5).toISOString().slice(0, 10);
   const jourSemaine = j => date(j).getUTCDay() || 7;               // 1 = lundi … 7 = dimanche
-  const ecrit = (j, o) => date(j).toLocaleDateString("fr-FR", { timeZone: "UTC", ...o });
+  const ecrit = (j, o) => date(j).toLocaleDateString("fr-FR", { timeZone: "UTC", ...o }).replace(/(^|\s)1 (?=\D)/, "$11er ");
   const jourLong = j => ecrit(j, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const jourMoyen = j => ecrit(j, { weekday: "short", day: "numeric", month: "long" });
   const jourCourt = j => ecrit(j, { day: "numeric", month: "long", year: "numeric" });
   const moisLong = m => ecrit(m + "-01", { month: "long", year: "numeric" });
   const moisCourt = m => ecrit(m + "-01", { month: "short", year: "2-digit" });
   const heure = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
-  const places = n => n === 1 ? "1 place" : `${n} places`;
-  const personnes = n => n === 1 ? "1 personne" : `${n} personnes`;
+  const places = n => n < 2 ? `${n} place` : `${n} places`;
+  const personnes = n => n < 2 ? `${n} personne` : `${n} personnes`;
   const seancesMot = n => n === 1 ? "1 séance" : `${n} séances`;
   const euros = c => (c / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
   const majuscule = t => t.charAt(0).toUpperCase() + t.slice(1);
@@ -285,6 +285,8 @@
           : `<div class="champs deux"><label>Du<input type="date" id="n-de" ${bornes} value="${esc(n.de)}"></label><label>Au<input type="date" id="n-a" ${bornes} value="${esc(n.a)}"></label></div>
         <p class="aide">Les jours de la semaine</p>
         <div class="puces semaine" role="group" aria-label="Jours de la semaine">${SEMAINE.map((nom, i) => puce("data-sem", i + 1, nom, n.jours.includes(i + 1))).join("")}</div>`}
+        <p class="aide" style="margin-top:8px">Le genre de séance</p>
+        <div class="puces deux" role="group" aria-label="Genre de séance">${GENRES.map(g => puce("data-ng", g, majuscule(g), g === n.genre)).join("")}</div>
       </div><div>
         <div class="puces deux" role="group" aria-label="Quelles séances">${puce("data-hab", "oui", "Séances habituelles", n.habituel)}${puce("data-hab", "non", "Mon choix", !n.habituel)}</div>
         ${n.habituel ? `<p class="aide">12 h 00 et 13 h 30 : formule complète et découverte. 15 h 00 et 16 h 00 : formule découverte seule.</p>` : `
@@ -294,10 +296,6 @@
         <div class="puces petites" role="group" aria-label="Heures">${n.offertes.map(h => puce("data-nh", h, heure(h), n.heures.includes(h))).join("")}</div>
         <div class="ajout"><label>Une autre heure<input type="time" id="n-autre" value="${esc(n.autre)}"></label><button type="button" class="btn creux" data-a="ajoute-heure">Ajouter</button></div>
         <button type="button" class="lien" data-a="habituelles">Cocher les heures habituelles de ${n.formules.length === 1 ? "cette formule" : "ces formules"}</button>`}
-      </div><div>
-        <p class="aide" style="margin-top:8px">Le genre de séance</p>
-        <div class="puces deux" role="group" aria-label="Genre de séance">${GENRES.map(g => puce("data-ng", g, majuscule(g), g === n.genre)).join("")}</div>
-      </div><div>
         <div class="champs"><label>Nombre de places par séance<input type="number" id="n-places" inputmode="numeric" min="0" max="${PLACES_MAX}" step="1" value="${esc(n.places)}"></label></div>
         <p class="recap">${nbS ? `Cela fait ${seancesMot(nbS)} ${seul ? "le " + esc(jourLong(n.jour)) : "sur " + ds.length + " jour" + (ds.length > 1 ? "s" : "")}.` : "Rien à créer avec ces choix pour l’instant."}</p>
         <button type="button" class="btn large" data-a="cree" ${occupe ? "disabled" : ""}>${nbS > 1 ? "Créer ces " + seancesMot(nbS) : "Créer la séance"}</button>

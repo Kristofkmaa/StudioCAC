@@ -93,7 +93,7 @@ input[type=color]{width:100%;height:56px;padding:0;border:1px solid var(--line-h
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}
 input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
 .col code{font:13px ui-monospace,monospace;color:var(--ink)}
-.gen{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:end;margin-top:20px;padding:16px;background:var(--bg-alt);border-radius:6px}
+.gen{margin-top:14px;padding:16px;background:var(--bg-alt);border-radius:6px}
 .gen .col input{height:44px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .preset{display:flex;align-items:center;gap:8px;font:500 14px var(--font);padding:7px 10px;border:1px solid var(--line-hi);border-radius:4px;background:var(--bg);color:var(--ink);cursor:pointer}
@@ -310,8 +310,8 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
 .multi{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
 .apps{grid-template-columns:repeat(6,1fr)}
 .a-card,.a-sign,.a-post{grid-column:span 2}
-.a-tab{grid-column:span 4}
-.a-tee{grid-column:span 2}
+.a-tab{grid-column:1/-1}
+.tab{max-width:760px}
 .tab{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg-alt);box-shadow:0 20px 40px -24px rgba(0,0,0,.4)}
 .tab .tb{display:flex;align-items:center;gap:10px;margin:10px 0 0 12px;padding:9px 14px;width:min(340px,80%);background:var(--bg);border-radius:8px 8px 0 0;font:14px var(--font);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tab .tb img,.tab .fav{width:20px;height:20px;flex:none;object-fit:contain;border-radius:4px}
@@ -320,11 +320,6 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
 .tab .pg{height:120px;background:var(--c2);padding:18px 16px}
 .tab .pg b{display:block;font:500 1.5rem/1.1 var(--tf),var(--font);color:var(--c1)}
 .tab .pg span{display:inline-block;margin-top:12px;padding:7px 12px;border-radius:4px;background:var(--c3);color:var(--on-c3);font:600 13px var(--font)}
-.tee{position:relative;aspect-ratio:1/1;display:grid;place-items:center;max-width:320px;margin-inline:auto}
-.tee svg{position:absolute;inset:0;width:100%;height:100%}
-.tee .tl{position:relative;width:38%;margin-top:-6%;display:grid;place-items:center}
-.tee .tl img{max-width:100%;display:block}
-.tee .tl .wm{font-size:clamp(.8rem,.6rem + .6vw,1.1rem)}
 
 @media print{
   @page{size:A4 landscape;margin:12mm}
@@ -356,6 +351,54 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
   .spec{grid-template-columns:1fr 1fr}
 }
 
+/* des choix qui se voient : chaque option montre son résultat */
+.choice.pic{display:inline-flex;align-items:center;gap:8px}
+.choice.pic canvas{width:20px;height:20px}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.role{display:flex;flex-direction:column;gap:8px;min-width:0}
+.role .rt{position:relative;display:flex;flex-direction:column;justify-content:flex-end;height:118px;padding:10px 12px;border-radius:6px;border:1px solid var(--line-hi);cursor:pointer;overflow:hidden}
+.role .rt input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;cursor:pointer}
+.role .rt b{font-weight:500;font-size:15.5px}
+.role .rt code{font:12.5px ui-monospace,monospace;opacity:.8}
+.role .rt .pen{position:absolute;top:9px;right:11px;font-size:12.5px;opacity:.8;text-decoration:underline;text-underline-offset:3px}
+.role .rt:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.role small{font-size:13.5px;color:var(--muted);line-height:1.35}
+.shades{display:flex;flex-wrap:wrap;gap:7px}
+.shade{width:30px;height:30px;padding:0;border-radius:50%;border:1px solid var(--line-hi);cursor:pointer}
+.shade[aria-pressed="true"],.hue[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:2px}
+.pals{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pals.three{grid-template-columns:repeat(3,1fr)}
+.pal{display:grid;gap:6px;padding:6px 6px 8px;min-width:0;border:1px solid var(--line-hi);border-radius:6px;background:var(--bg);color:var(--ink);font:500 13.5px var(--font);text-align:left;cursor:pointer}
+.pal .pv{display:flex;flex-direction:column;justify-content:center;gap:5px;aspect-ratio:16/10;padding:10%;border-radius:3px;background:var(--b);border:1px solid var(--line)}
+.pal .pv i{display:block;border-radius:2px}
+.pal .pv .t{height:9px;width:72%;background:var(--a)}
+.pal .pv .l{height:4px;width:92%;background:var(--a);opacity:.32}
+.pal .pv .k{height:13px;width:44%;margin-top:3px;background:var(--c)}
+.pal .nm{padding-inline:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pal[aria-pressed="true"],.choice.v[aria-pressed="true"]{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+.hues{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.hue{position:relative;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--line-hi);cursor:pointer;flex:none}
+.hue.other{background:conic-gradient(#e33,#ec3,#3b5,#3be,#35e,#c3e,#e33);overflow:hidden}
+.hue.other input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;cursor:pointer}
+.choices.vis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.choices.vis.sym{grid-template-columns:repeat(4,1fr)}
+.choices.vis.two2{grid-template-columns:repeat(2,1fr);max-width:380px}
+.choice.v{display:grid;gap:6px;min-width:0;padding:6px 6px 8px;font-size:13.5px;text-align:center;background:var(--bg);color:var(--ink);border-color:var(--line-hi)}
+.choice.v canvas{display:block;width:100%;height:auto;border-radius:3px;background:var(--c2,#fff)}
+.font{background:var(--c2,var(--bg));color:var(--c1,var(--ink));border-color:var(--line)}
+.font b{overflow-wrap:anywhere;font-size:1.6rem}
+.font small{color:inherit;opacity:.72}
+.font[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.mock .band span{height:auto;min-height:56px;padding:10px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
+.mock .band i{display:block;width:22px;height:4px;border-radius:2px;background:var(--c3)}
+.mock .band b{font:500 12.5px/1.2 var(--font);overflow-wrap:anywhere}
+.work>*{min-width:0}
+.try{grid-template-columns:minmax(0,1fr)}
+.try>canvas{display:block;width:100%;height:auto}
+.try .lbl{font-size:14px;color:var(--muted)}
+.side.logo>.lbl,.side.logo .mock,.side.logo .swatches{display:none}
+.side .try>canvas,.side .tests{max-width:none}
+
 @media (max-width:900px){
   .work{grid-template-columns:1fr}
   .side{position:static}
@@ -363,10 +406,40 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
   .versions,.bans,.palette{grid-template-columns:1fr 1fr}
   .apps{grid-template-columns:1fr 1fr}
   .a-card,.a-tab{grid-column:1/-1}
-  .a-sign,.a-post,.a-tee{grid-column:auto}
+  .a-sign,.a-post{grid-column:auto}
   .back{display:none}
 }
 @media (max-width:520px){.ideas{grid-template-columns:1fr 1fr}.idea:nth-child(9){display:none}.palette,.versions{grid-template-columns:1fr}.sizes li{grid-template-columns:110px 1fr}.fonts{grid-template-columns:1fr}.mock .nav{display:none}.slider{grid-template-columns:1fr 1fr;row-gap:2px}.slider span:first-child{text-align:left}.slider span:last-child{text-align:right}.slider input{grid-column:1/-1;grid-row:2;width:100%}.gen{grid-template-columns:1fr}}
+@media (max-width:900px){
+  /* sur téléphone, l'aperçu reste sous les yeux pendant qu'on choisit */
+  body[data-step="2"] .side,body[data-step="3"] .side,body[data-step="4"] .side{order:-1;position:sticky;top:68px;z-index:4;background:var(--bg);padding-block:8px;margin-bottom:-8px}
+  body[data-step="2"] .side>:not(.mock),body[data-step="3"] .side>:not(.mock),body[data-step="4"] .side>:not(.mock){display:none}
+  body[data-step="2"] .mock,body[data-step="3"] .mock,body[data-step="4"] .mock{box-shadow:none}
+  body[data-step="2"] .mock :is(.chrome,.band,p),body[data-step="3"] .mock :is(.chrome,.band,p),body[data-step="4"] .mock :is(.chrome,.band,p){display:none}
+  body[data-step="2"] .mock .top,body[data-step="3"] .mock .top,body[data-step="4"] .mock .top{padding:7px 14px}
+  body[data-step="2"] .mock .logo img,body[data-step="3"] .mock .logo img,body[data-step="4"] .mock .logo img{height:22px}
+  body[data-step="2"] .mock .hero,body[data-step="3"] .mock .hero,body[data-step="4"] .mock .hero{padding:10px 14px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  body[data-step="2"] .mock h3,body[data-step="3"] .mock h3,body[data-step="4"] .mock h3{font-size:1.3rem}
+  body[data-step="2"] .mock .cta,body[data-step="3"] .mock .cta,body[data-step="4"] .mock .cta{margin-top:0;padding:8px 12px;flex:none}
+  #tryHome{position:sticky;top:68px;z-index:4;background:var(--bg);padding-block:8px;margin-block:-8px}
+  #tryHome .lbl,#tryHome figcaption{display:none}
+  #tryHome .t-small,#tryHome .t-dark{height:44px}
+  #tryHome .t-dark img{height:26px}
+  #tryHome .try{gap:6px}
+  #tryHome .try>canvas,#tryHome .tests{max-width:none}
+}
+@media (max-width:520px){
+  .pals{grid-template-columns:repeat(3,1fr)}
+  .role .rt{height:92px;padding:8px 9px}
+  .role .rt .pen{display:none}
+  .roles{gap:8px}
+  .choices.vis{grid-template-columns:repeat(2,1fr)}
+  .choices.vis.sym{grid-template-columns:repeat(4,1fr)}
+  .choice.v{font-size:12.5px;padding:5px 4px 7px}
+  .wiz .count{display:none}
+}
+@media (pointer:coarse){.shade{width:36px;height:36px}.hue{width:38px;height:38px}}
+@media (hover:hover) and (pointer:fine){.pal:hover,.shade:hover{border-color:var(--ink)}}
 @media (hover:hover) and (pointer:fine){.btn:hover{border-color:var(--ink)}.btn.primary:hover{background:var(--accent-hover)}.back:hover{color:var(--ink)}.choice:hover,.preset:hover,.font:hover,.route a:hover,.toc button:hover{border-color:var(--ink)}}
 @media (pointer:coarse){.brand{padding-block:9px;margin-block:-9px}.theme-toggle{width:44px;height:44px}.choice,.preset,.route a,.btn.small,.toc button{min-height:44px}.side .next a{display:inline-block;padding-block:10px;margin-block:-10px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -412,7 +485,7 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
     </ol>
   </nav>
 
-  <div class="work page">
+  <div class="work page" id="work">
     <form class="form" id="form" novalidate>
       <section class="step" data-panel="1" id="e1" aria-labelledby="t1">
         <p class="n">Étape 1 sur 6</p>
@@ -443,20 +516,21 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
         <p class="n">Étape 3 sur 6</p>
         <h2 id="t3">Les couleurs</h2>
         <p class="tip"><b>Trois couleurs suffisent.</b> Une couleur principale pour les titres et le texte, une couleur de fond, et une couleur vive réservée aux boutons, pour qu'on sache tout de suite où cliquer. Vous avez déjà des couleurs (enseigne, devanture, cartes) ? Reprenez-les.</p>
-        <div class="colors">
-          <label class="col">Principale<input type="color" id="c1" value="#1E4E6B"><code id="c1t"></code></label>
-          <label class="col">Fond<input type="color" id="c2" value="#F4F8FA"><code id="c2t"></code></label>
-          <label class="col">Boutons<input type="color" id="c3" value="#E4572E"><code id="c3t"></code></label>
+        <div class="roles" id="roles">
+          <div class="role"><label class="rt"><input type="color" id="c1" value="#1E4E6B" aria-label="Principale"><span class="pen" aria-hidden="true">Modifier</span><b>Principale</b><code id="c1t"></code></label><small>Titres, texte et logo.</small><div class="shades" id="c1s" data-for="c1" role="group" aria-label="Nuances proposées, principale"></div></div>
+          <div class="role"><label class="rt"><input type="color" id="c2" value="#F4F8FA" aria-label="Fond"><span class="pen" aria-hidden="true">Modifier</span><b>Fond</b><code id="c2t"></code></label><small>Le fond de presque toutes les pages.</small><div class="shades" id="c2s" data-for="c2" role="group" aria-label="Nuances proposées, fond"></div></div>
+          <div class="role"><label class="rt"><input type="color" id="c3" value="#E4572E" aria-label="Boutons"><span class="pen" aria-hidden="true">Modifier</span><b>Boutons</b><code id="c3t"></code></label><small>La couleur vive : là où il faut cliquer.</small><div class="shades" id="c3s" data-for="c3" role="group" aria-label="Nuances proposées, boutons"></div></div>
         </div>
+        <p class="tip" style="margin-top:8px">Touchez un carré pour choisir la couleur exacte, ou une pastille pour une nuance proche.</p>
         <p class="warn" id="warn" hidden></p><p class="okc" id="okc" hidden></p>
+        <p class="label" style="margin-top:26px">Des accords tout prêts : touchez-en un, il s'applique à l'aperçu</p>
+        <div class="pals" id="presets" role="group" aria-label="Idées de couleurs"></div>
+        <p class="label" style="margin-top:26px">Ou partez d'une couleur que vous aimez</p>
         <div class="gen">
-          <label class="col">Partir d'une couleur<input type="color" id="base" value="#2B6B8C"></label>
-          <div><p class="tip" style="margin:0 0 8px">Trois façons de l'accorder :</p><div class="choices" id="harmony" role="group" aria-label="Accord des couleurs">
-            <button type="button" class="choice" data-h="comp">Contrastée</button><button type="button" class="choice" data-h="voisines">Douce</button><button type="button" class="choice" data-h="camaieu">Camaïeu</button>
-          </div></div>
+          <div class="hues" id="hues" role="group" aria-label="Couleur de départ"><label class="hue other" title="Une autre couleur"><input type="color" id="base" value="#2B6B8C" aria-label="Une autre couleur"></label></div>
+          <p class="label">Trois façons de l'accorder</p>
+          <div class="pals three" id="harmony" role="group" aria-label="Accord des couleurs"></div>
         </div>
-        <p class="label">Ou une idée toute prête</p>
-        <div class="presets" id="presets" role="group" aria-label="Idées de couleurs"></div>
         <p class="tip" style="margin-top:20px"><b>La règle du 60-30-10 :</b> environ 60 % de fond, 30 % de couleur principale, 10 % de couleur vive. C'est ce qui rend une page équilibrée.</p>
         <div class="ratio" id="ratio" aria-hidden="true"></div>
         <div class="multi" id="multiBox" hidden>
@@ -469,7 +543,7 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
       <section class="step" data-panel="4" id="e4" aria-labelledby="t4">
         <p class="n">Étape 4 sur 6</p>
         <h2 id="t4">Les lettres</h2>
-        <p class="tip"><b>Deux polices au maximum :</b> une avec du caractère pour les titres, une très lisible pour le texte (ici, la même pour tous : simple et claire sur téléphone). Choisissez le style des titres.</p>
+        <p class="tip"><b>Deux polices au maximum :</b> une avec du caractère pour les titres, une très lisible pour le texte (ici, la même pour tous : simple et claire sur téléphone). Voici votre nom dans chaque style : choisissez celui qui vous ressemble.</p>
         <div class="fonts" id="fonts" role="group" aria-label="Style des titres"></div>
       </section>
 
@@ -490,18 +564,19 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
         <p class="found" id="found" hidden></p>
         <div class="maker" id="maker" hidden>
           <div>
-            <p class="label" style="margin-top:0">Des idées avec votre nom et vos couleurs. Choisissez celle qui vous parle, puis ajustez-la.</p>
+            <p class="label" style="margin-top:0">Des idées avec votre nom et vos couleurs. Choisissez celle qui vous parle, puis ajustez-la : chaque vignette montre le résultat.</p>
             <div class="ideas" id="ideas" role="group" aria-label="Idées de logo"></div>
             <button class="btn small more" type="button" id="moreIdeas">D'autres idées</button>
           </div>
-          <div class="try">
+          <div id="tryHome"><div class="try" id="try">
+            <p class="lbl">Votre logo, en direct</p>
             <canvas id="logoCanvas" width="1040" height="400" aria-label="Votre logo"></canvas>
             <div class="tests" aria-hidden="true">
               <figure><div class="t-small" id="tSmall"></div><figcaption>En petit, comme sur un téléphone</figcaption></figure>
               <figure><div class="t-dark" id="tDark"></div><figcaption>Sur fond foncé</figcaption></figure>
             </div>
             <p class="hint" id="logoHint" hidden></p>
-          </div>
+          </div></div>
           <div class="tune">
             <div><p class="label">Le symbole</p><div class="choices" id="shape" role="group" aria-label="Symbole du logo"></div></div>
             <div id="contentBox"><p class="label">Dans le symbole</p><div class="choices" id="content" role="group" aria-label="Contenu du symbole"></div></div>
@@ -531,13 +606,13 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
       </div>
     </form>
 
-    <aside class="side" aria-label="Aperçu de votre site">
+    <aside class="side" id="side" aria-label="Aperçu de votre site">
       <p class="lbl">Votre site, avec votre charte</p>
       <div class="mock" id="mock" aria-hidden="true">
         <div class="chrome"><i></i><i></i><i></i></div>
         <div class="top"><span class="logo" id="mLogo">Votre commerce</span><span class="nav"><span>Accueil</span><span>Infos</span><span>Contact</span></span></div>
         <div class="hero"><h3 id="mTitle">Votre commerce</h3><p id="mText">Une phrase qui vous résume, ce que vous faites et pour qui.</p><span class="cta">Nous contacter</span></div>
-        <div class="band"><span></span><span></span><span></span></div>
+        <div class="band" id="mBand"><span></span><span></span><span></span></div>
       </div>
       <div class="swatches" id="swatches"></div>
       <p class="next"><button type="button" class="linkish" data-go="6">Voir ma charte complète</button> : versions du logo, codes des couleurs, interdits, applications.</p>
@@ -604,7 +679,6 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
           <figure class="a-sign"><div class="sign" id="aSign"></div><figcaption>Enseigne ou devanture</figcaption></figure>
           <figure class="a-post"><div class="post" id="aPost"></div><figcaption>Publication Instagram</figcaption></figure>
           <figure class="a-tab"><div class="tab" id="aTab"></div><figcaption>L'onglet de votre site : le symbole sert d'icône</figcaption></figure>
-          <figure class="a-tee"><div class="tee" id="aTee"></div><figcaption>Tenue de travail</figcaption></figure>
         </div>
       </div>
 
@@ -637,7 +711,7 @@ const EMAIL = "contact@saitora.fr";
 const KEY = "saitora-charte";   // la charte est gardée sur l'appareil, pour y revenir et pour être jointe au devis
 
 const TRADES = ["Restaurant","Boulangerie","Beauté","Artisan","Boutique","Location","Autre"];
-const PRESETS = [["Bord de mer","#1E4E6B","#F4F8FA","#E4572E"],["Boulangerie","#3A2210","#FBF3E4","#D9932B"],["Nature","#2F3A24","#F2F1EA","#7E72B0"],["Chic","#141012","#F5E6E1","#7A2232"],["Artisan","#2B1E15","#F3EFE8","#B5814F"],["Moderne","#111111","#FFFFFF","#2F6BFF"]];
+const PRESETS = [["Bord de mer","#1E4E6B","#F4F8FA","#E4572E"],["Boulangerie","#3A2210","#FBF3E4","#D9932B"],["Nature","#2F3A24","#F2F1EA","#7E72B0"],["Chic","#141012","#F5E6E1","#7A2232"],["Artisan","#2B1E15","#F3EFE8","#B5814F"],["Moderne","#111111","#FFFFFF","#2F6BFF"],["Terre cuite","#3B1F17","#FAF1EA","#C2552D"],["Olive","#2C3320","#F6F4EA","#A8842C"],["Nuit dorée","#101826","#F3F5F8","#D9A441"],["Menthe","#16302B","#F1F7F4","#1F9D7A"],["Bordeaux","#3A0F1A","#FAF3EE","#A3262F"],["Poudré","#3A3550","#FBF6F8","#D9728F"]];
 const FONTS = [["moderne","Moderne","Jost","Net et actuel"],["elegante","Élégante","Cormorant Garamond","Raffiné, classique"],["chaleureuse","Chaleureuse","Young Serif","Généreux, accueillant"],["manuscrite","Manuscrite","Caveat","Fait main, convivial"],["affiche","Affiche","Archivo Narrow","Direct, qui se voit de loin"]];
 const SHAPES = [["rond","Rond"],["carre","Carré"],["arche","Arche"],["losange","Losange"],["hexa","Hexagone"],["ecusson","Écusson"],["contour","Cercle tracé"],["aucun","Pas de symbole"]];
 const CONTENTS = [["initiale","L'initiale"],["deux","Deux initiales"],["picto","Un dessin"]];
@@ -792,7 +866,7 @@ function drawLogo(cv, o = {}){
   const words = raw.split(/[\s'’-]+/).filter(w => /[A-Za-zÀ-ÿ0-9]/.test(w));
   const firstOf = w => (w.match(/[A-Za-zÀ-ÿ0-9]/) || ["V"])[0].toUpperCase();
   const mono2 = words.length > 1 ? firstOf(words[0]) + firstOf(words[1]) : (raw.match(/[A-Za-zÀ-ÿ0-9]/g) || ["V"]).slice(0, 2).join("").toUpperCase();
-  const acts = state.baseline && !o.symbol ? activities().map(a => a.toUpperCase()) : [], cols = actColors();
+  const acts = L.baseline && !o.symbol ? activities().map(a => a.toUpperCase()) : [], cols = actColors();
   const actCol = i => v !== "couleur" ? ink : state.multi ? cols[i] : d.boutons;
   const ls = { serre: -.02, normal: 0, large: .1 }[L.espace] || 0, spaced = "letterSpacing" in x;
   x.clearRect(0, 0, W, H);
@@ -890,7 +964,7 @@ function renderIdeas(d){
 // les essais sous le logo : en petit, sur fond foncé, et ce qui pourrait gêner
 function renderTests(d){
   const mk = (o, w = 1040, h = 400) => { const cv = document.createElement("canvas"); cv.width = w; cv.height = h; drawLogo(cv, o); return trimmed(cv); };
-  $("tSmall").innerHTML = `<img src="${trimmed($("logoCanvas"))}" alt=""><img src="${mk({ symbol: true }, 200, 200)}" alt="">`;
+  $("tSmall").innerHTML = `<img src="${mk({})}" alt=""><img src="${mk({ symbol: true }, 200, 200)}" alt="">`;
   $("tDark").innerHTML = `<img src="${mk({ v: "blanc" })}" alt="">`;
   const name = d.nom || "", hints = [];
   if (name.length > 18 && state.layout === "ligne" && state.shape !== "aucun") hints.push("Votre nom est long : en disposition empilée, il restera plus lisible en petit.");
@@ -914,7 +988,9 @@ function trimmed(cv){
   o.getContext("2d").drawImage(cv, l - pad, t - pad, o.width, o.height, 0, 0, o.width, o.height);
   return o.toDataURL("image/png");
 }
-const logoImage = () => state.logoMode === "oui" && state.logoData ? state.logoData : state.logoMode === "creer" ? trimmed($("logoCanvas")) : "";
+const logoImage = () => state.logoMode === "oui" && state.logoData ? state.logoData : state.logoMode === "creer" ? fresh() : "";
+// le logo redessiné sur un canevas à part (celui affiché à l'écran se relit mal sur certains appareils)
+function fresh(){ const cv = document.createElement("canvas"); cv.width = 1040; cv.height = 400; drawLogo(cv); return trimmed(cv); }
 // un logo envoyé, recoloré d'une seule couleur (blanc, ou la couleur principale) : possible seulement s'il a un fond transparent
 function tint(img, color){
   const c = document.createElement("canvas"), k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -991,12 +1067,32 @@ function render(){
   for (const id of ["mood", "assets"]) press(`#${id} .choice`, b => state[id].includes(b.dataset.v));
   $("drop").hidden = state.logoMode !== "oui"; $("maker").hidden = state.logoMode !== "creer"; $("noLogo").hidden = state.logoMode !== "non";
   if (state.logoData) { $("logoImg").src = state.logoData; $("logoImg").hidden = false; $("logoPh").hidden = true; }
-  ["c1", "c2", "c3"].forEach(id => $(id + "t").textContent = $(id).value.toUpperCase());
+  const wk = $("work").style; wk.setProperty("--c1", d.principale); wk.setProperty("--c2", d.fond);
+  // les trois couleurs : un grand carré par rôle, et des nuances proches à toucher
+  const [h1, s1] = hex2hsl(d.principale); if (s1 > 8) state.hue = h1;
+  const H = state.hue ?? 205, st = Math.max(22, Math.min(70, s1 > 8 ? s1 : 40));
+  const SH = { c1: [[H, st, 12], [H, st, 18], [H, st, 24], [H, st, 31], [0, 0, 9]],
+    c2: [[0, 0, 100], [H, 25, 97], [40, 45, 96], [H, 18, 93], [40, 28, 92]],
+    c3: [[H + 180, 65, 48], [H + 150, 60, 45], [H + 30, 65, 48], [H, 70, 45], [38, 80, 50]] };
+  ["c1", "c2", "c3"].forEach(id => {
+    const v = $(id).value.toUpperCase(), t = $(id).parentNode;
+    $(id + "t").textContent = v; t.style.background = v; t.style.color = onColor(v);
+    $(id + "s").innerHTML = SH[id].map(c => hsl2hex(...c)).map(c => `<button type="button" class="shade" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${c === v}"></button>`).join("");
+  });
+  const same = (a, b, c) => a.toUpperCase() === d.principale && b.toUpperCase() === d.fond && c.toUpperCase() === d.boutons;
+  document.querySelectorAll("#presets .pal").forEach((b, i) => b.setAttribute("aria-pressed", same(...PRESETS[i].slice(1))));
+  const base = $("base").value.toUpperCase();
+  document.querySelectorAll("#hues button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === base));
+  $("harmony").innerHTML = [["comp", "Contrastée"], ["voisines", "Douce"], ["camaieu", "Camaïeu"]].map(([k, n]) => { const c = harmony(base, k); return pal(n, ...c, `data-h="${k}" aria-pressed="${same(...c)}"`); }).join("");
+  // les lettres : le nom du commerce, écrit dans chaque style
+  document.querySelectorAll("#fonts .font b").forEach(b => b.textContent = d.nom || "Votre commerce");
+  placeTry();
   if (state.logoMode === "creer") {
     drawLogo($("logoCanvas"));
-    const mk = $("maker").style; mk.setProperty("--c1", d.principale); mk.setProperty("--c2", d.fond);
-    if (step === 5) { renderIdeas(d); renderTests(d); }
+    if (step === 5) { renderIdeas(d); renderTests(d);
+      for (const [id, key, sym] of VIS) $(id).querySelectorAll("canvas").forEach(cv => { const v = cv.parentNode.dataset.v; drawLogo(cv, { symbol: sym, st: { [key]: key === "baseline" ? v === "oui" : v } }); }); }
   }
+  drawPictoChips();
   press("#content .choice", b => b.dataset.v === state.content);
   press("#picto .choice", b => b.dataset.v === pictoOf(state));
   press("#lfont .choice", b => b.dataset.v === state.font);
@@ -1024,6 +1120,9 @@ function render(){
   $("mLogo").innerHTML = img ? `<img src="${img}" alt="">` : esc(d.nom || "Votre commerce");
   $("mTitle").textContent = d.nom || "Votre commerce";
   $("mText").textContent = d.phrase || "Une phrase qui vous résume, ce que vous faites et pour qui.";
+  const ba = activities(), bc = actColors();
+  $("mBand").innerHTML = (ba.length ? ba : ["", "", ""]).map((a, i) => `<span>${a ? `<i${state.multi ? ` style="background:${bc[i]}"` : ""}></i><b>${esc(a)}</b>` : ""}</span>`).join("");
+  $("mBand").style.gridTemplateColumns = `repeat(${ba.length || 3},1fr)`;
   $("swatches").innerHTML = [["Principale", d.principale], ["Fond", d.fond], ["Boutons", d.boutons]].map(([n, h]) => `<div class="sw"><span style="background:${h}"></span><p>${n}<code>${h}</code></p></div>`).join("");
 
   if (step === 6) charter(d);
@@ -1057,7 +1156,7 @@ function charter(d){
   $("cover").innerHTML = `<div class="tile">${logo("couleur")}</div><p class="ct">Charte graphique</p><p class="cd">${esc(name)}, ${new Date().toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}. Préparée avec Saitora.</p>`;
 
   // 1. présentation
-  $("pIntro").textContent = `Cette charte rassemble les règles qui font qu'on reconnaît ${name} au premier coup d'œil : le logo, les couleurs, les lettres, et la façon de les utiliser. Donnez-la à toute personne qui fabrique quelque chose à votre nom : imprimeur, brodeur, fabricant d'enseigne, graphiste.`;
+  $("pIntro").textContent = `Cette charte rassemble les règles qui font qu'on reconnaît ${name} au premier coup d'œil : le logo, les couleurs, les lettres, et la façon de les utiliser. Donnez-la à toute personne qui fabrique quelque chose à votre nom : imprimeur, fabricant d'enseigne, graphiste.`;
   $("pWhy").innerHTML = [
     ["Le logo", state.logoMode === "creer" ? SHAPE_SAYS[state.shape] + (state.shape !== "aucun" && state.content === "picto" ? ` Dedans, ${PICTOS.find(p => p[0] === pictoOf(state))[2]} dit votre métier avant même qu'on lise le nom.` : "") : sent ? "Votre logo reste la base de tout : on ne le redessine pas, on fixe la façon de l'utiliser." : "Votre nom, toujours écrit de la même façon dans la police des titres, tient lieu de logo."],
     acts.length && state.baseline ? ["La ligne sous le nom", `Elle reprend vos activités : en un coup d'œil, on sait ce que vous faites.${state.multi && acts.length > 1 ? " Chaque activité a sa couleur, qu'on retrouve partout où on en parle." : ""}`] : null,
@@ -1070,7 +1169,7 @@ function charter(d){
   const V = [
     ["couleur", "", "Version principale", "En couleur, sur fond clair. À utiliser partout où c'est possible."],
     ["blanc", "dark", "Version blanche", "Sur la couleur principale, un fond foncé ou une photo sombre."],
-    ["mono", "blanc", "Une seule couleur", "Broderie, gravure, tampon, impression en une couleur."],
+    ["mono", "blanc", "Une seule couleur", "Gravure, tampon, impression en une couleur."],
     set.symbole && ["symbole", "", "Le symbole seul", "Icône du site, photo de profil des réseaux, petits formats."],
     set.autre && ["autre", "", state.layout === "pile" ? "Disposition en ligne" : "Disposition empilée", state.layout === "pile" ? "Quand la place manque en hauteur : bandeau, en-tête." : "Quand la place manque en largeur : vitrine étroite, réseaux."],
     ["blanc", "vive", "Sur la couleur vive", "Publication, bannière, affiche."],
@@ -1113,8 +1212,6 @@ function charter(d){
   $("aPost").innerHTML = `<small>${esc(name)}</small><b>${esc(d.phrase || "Nouveau : venez découvrir la carte de saison")}</b><small>${esc(acts.length ? acts.join(", ") : "Ouvert du mardi au samedi")}</small>`;
   const domain = `${slug()}.fr`;
   $("aTab").innerHTML = `<div class="tb">${set.symbole ? `<img src="${set.symbole}" alt="">` : `<span class="fav">${esc(initial)}</span>`}${esc(name)}${acts.length ? `, ${esc(acts.join(", "))}` : ""}</div><div class="addr">${esc(domain)}</div><div class="pg"><b>${esc(name)}</b><span>Nous contacter</span></div>`;
-  const dark = !!set.blanc || !sent;
-  $("aTee").innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="M62 22L84 14Q100 30 116 14L138 22L186 54L166 86L148 76L148 190L52 190L52 76L34 86L14 54Z" fill="${dark ? d.principale : "#FFFFFF"}" stroke="${dark ? "none" : "#ccc"}"/></svg><div class="tl">${dark ? logo("blanc") : logo("couleur")}</div>`;
 
   // 8. les règles
   const r = rules(d);
@@ -1123,15 +1220,30 @@ function charter(d){
 
 // ——— choix et écoute
 const chips = (id, list) => $(id).innerHTML = list.map(v => { const [k, n] = Array.isArray(v) ? v : [v, v]; return `<button type="button" class="choice" data-v="${esc(k)}" aria-pressed="false">${esc(n)}</button>`; }).join("");
-chips("content", CONTENTS); chips("casse", CASSES); chips("espace", ESPACES); chips("lfont", FONTS.map(([k, n]) => [k, n]));
-$("lfont").querySelectorAll(".choice").forEach(b => b.style.fontFamily = `'${fontOf(b.dataset.v)[2]}',var(--font)`);
+// les réglages du logo : chaque choix est une vignette du logo (ou du symbole) avec ce réglage
+const VIS = [["shape", "shape", true], ["content", "content", true], ["lfont", "font", false], ["casse", "casse", false], ["espace", "espace", false], ["layout", "layout", false], ["baseLine", "baseline", false]];
+const vis = (id, list, sym, cls = "") => { $(id).className = `choices vis ${sym ? "sym" : ""} ${cls}`; $(id).innerHTML = list.map(([k, n]) => `<button type="button" class="choice v" data-v="${k}" aria-pressed="false"><canvas width="${sym ? 160 : 390}" height="${sym ? 160 : 150}" aria-hidden="true"></canvas>${n}</button>`).join(""); };
+vis("shape", SHAPES, true); vis("content", CONTENTS, true); vis("lfont", FONTS.map(([k, n]) => [k, n])); vis("casse", CASSES, false, "two2"); vis("espace", ESPACES); vis("layout", LAYOUTS, false, "two2"); vis("baseLine", [["oui", "Avec vos activités"], ["non", "Sans"]], false, "two2");
+// une palette en petit : un fond, un titre, une ligne de texte et un bouton
+function pal(n, a, b, c, attrs = ""){ return `<button type="button" class="pal" ${attrs} style="--a:${a};--b:${b};--c:${c}"><span class="pv" aria-hidden="true"><i class="t"></i><i class="l"></i><i class="k"></i></span><span class="nm">${esc(n)}</span></button>`; }
+// le logo en direct : à droite sur grand écran, collé en haut sur téléphone
+const WIDE = matchMedia("(min-width:901px)");
+function placeTry(){
+  const inSide = step === 5 && state.logoMode === "creer" && WIDE.matches, t = $("try");
+  if (inSide && t.parentNode !== $("side")) $("side").prepend(t);
+  if (!inSide && t.parentNode !== $("tryHome")) $("tryHome").append(t);
+  $("side").classList.toggle("logo", inSide);
+}
+WIDE.addEventListener("change", placeTry);
 $("picto").innerHTML = PICTOS.map(([k, n]) => `<button type="button" class="choice" data-v="${k}" aria-pressed="false"><canvas width="44" height="44" aria-hidden="true"></canvas>${n}</button>`).join("");
-const drawPictoChips = () => $("picto").querySelectorAll("canvas").forEach(cv => { const x = cv.getContext("2d"); x.clearRect(0, 0, 44, 44); x.fillStyle = getComputedStyle(document.body).color; drawPicto(x, cv.parentNode.dataset.v, 22, 22, 40); });
-drawPictoChips(); new MutationObserver(drawPictoChips).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+const drawPictoChips = () => document.querySelectorAll("#picto canvas, #trade canvas").forEach(cv => { const x = cv.getContext("2d"), b = cv.parentNode; x.clearRect(0, 0, 44, 44); x.fillStyle = getComputedStyle(b).color; drawPicto(x, b.closest("#trade") ? TRADE_PICTO[b.dataset.v] : b.dataset.v, 22, 22, 40); });
+new MutationObserver(() => requestAnimationFrame(drawPictoChips)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 document.getElementById("guidePhotos").addEventListener("click", e => { if (state.trade) e.currentTarget.href = "photos.html?metier=" + encodeURIComponent(state.trade); });
-chips("trade", TRADES); chips("mood", MOODS); chips("assets", ASSETS); chips("shape", SHAPES); chips("layout", LAYOUTS); chips("baseLine", [["oui", "Avec vos activités"], ["non", "Sans"]]);
-$("presets").innerHTML = PRESETS.map(([n, a, b, c], i) => `<button type="button" class="preset" data-i="${i}"><i><span style="background:${a}"></span><span style="background:${b}"></span><span style="background:${c}"></span></i>${n}</button>`).join("");
-$("fonts").innerHTML = FONTS.map(([k, n, f, d]) => `<button type="button" class="font" data-k="${k}" aria-pressed="false"><b style="font-family:'${f}',var(--font)">${n}</b><small>${d}</small></button>`).join("");
+chips("mood", MOODS); chips("assets", ASSETS);
+$("trade").innerHTML = TRADES.map(t => `<button type="button" class="choice pic" data-v="${esc(t)}" aria-pressed="false"><canvas width="44" height="44" aria-hidden="true"></canvas>${esc(t)}</button>`).join("");
+$("presets").innerHTML = PRESETS.map(([n, a, b, c], i) => pal(n, a, b, c, `data-i="${i}" aria-pressed="false"`)).join("");
+$("hues").insertAdjacentHTML("afterbegin", Array.from({ length: 12 }, (_, i) => hsl2hex(i * 30, 55, 42)).map(c => `<button type="button" class="hue" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="false"></button>`).join(""));
+$("fonts").innerHTML = FONTS.map(([k, n, f, d]) => `<button type="button" class="font" data-k="${k}" aria-pressed="false"><b style="font-family:'${f}',var(--font)">${n}</b><small>${n} : ${d.toLowerCase()}</small></button>`).join("");
 
 const one = (id, key) => $(id).addEventListener("click", e => { const b = e.target.closest(".choice"); if (!b) return; state[key] = b.dataset.v; render(); });
 one("trade", "trade"); one("logoMode", "logoMode"); one("shape", "shape"); one("layout", "layout");
@@ -1144,8 +1256,11 @@ $("actCols").addEventListener("input", e => { if (e.target.dataset.i == null) re
 $("toc").addEventListener("click", e => { const b = e.target.closest("[data-to]"); if (b) $(b.dataset.to).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); });
 for (const id of ["mood", "assets"]) $(id).addEventListener("click", e => { const b = e.target.closest(".choice"); if (!b) return; const v = b.dataset.v, l = state[id]; state[id] = l.includes(v) ? l.filter(x => x !== v) : [...l, v]; render(); });
 $("fonts").addEventListener("click", e => { const b = e.target.closest(".font"); if (!b) return; state.font = b.dataset.k; render(); });
-$("presets").addEventListener("click", e => { const b = e.target.closest(".preset"); if (!b) return; const [, a, c2, c3] = PRESETS[b.dataset.i]; $("c1").value = a; $("c2").value = c2; $("c3").value = c3; render(); });
-$("harmony").addEventListener("click", e => { const b = e.target.closest(".choice"); if (!b) return; [$("c1").value, $("c2").value, $("c3").value] = harmony($("base").value, b.dataset.h); render(); });
+$("presets").addEventListener("click", e => { const b = e.target.closest(".pal"); if (!b) return; const [, a, c2, c3] = PRESETS[b.dataset.i]; $("c1").value = a; $("c2").value = c2; $("c3").value = c3; render(); });
+$("harmony").addEventListener("click", e => { const b = e.target.closest(".pal"); if (!b) return; [$("c1").value, $("c2").value, $("c3").value] = harmony($("base").value, b.dataset.h); render(); });
+$("hues").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $("base").value = b.dataset.c; render(); });
+$("base").addEventListener("input", render);
+$("roles").addEventListener("click", e => { const b = e.target.closest(".shade"); if (!b) return; $(b.parentNode.dataset.for).value = b.dataset.c; render(); });
 $("suggest").addEventListener("click", suggest);
 ["name", "tagline", "acts", "social", "c1", "c2", "c3", "p1", "p2", "p3", "p4"].forEach(id => $(id).addEventListener("input", render));
 $("logoFile").addEventListener("change", e => loadLogo(e.target.files[0]));
@@ -1201,7 +1316,7 @@ function go(n, push = true){
   $("stepper").hidden = step === 0;
   $("prog").style.width = `${step / 6 * 100}%`;
   document.querySelectorAll("#stepper [data-go]").forEach(b => { const k = Number(b.dataset.go); b.classList.toggle("done", k < step); if (k === step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
-  $("count").textContent = step ? `Étape ${step} sur 6` : "";
+  $("count").textContent = step && step < 6 ? `Ensuite : ${TITLES[step + 1].toLowerCase()}` : "";
   document.querySelector("#stepper [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });   // sur téléphone, l'étape en cours reste visible
   $("prev").textContent = step === 1 ? "Retour" : "Précédent";
   $("next").textContent = step === 5 ? "Voir ma charte" : "Suivant";

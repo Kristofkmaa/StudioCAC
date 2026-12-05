@@ -380,10 +380,9 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
 #work[data-mv="vivant"]{--mvd:28px;--mvt:.85s;--mvs:.12s}
 @keyframes mvin{from{opacity:0;transform:translateY(var(--mvd))}}
 @keyframes mvwipe{from{clip-path:inset(0 100% 0 0);transform:scale(1.08)}to{clip-path:inset(0);transform:none}}
-.mock.go :is(.top,.eye,h3,p,.btns,.vis,.band span,.foot),.tries.go :is(.t-cards i,.t-img span){animation:mvin var(--mvt) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n,0)*var(--mvs))}
-#work[data-mv="vivant"] :is(.mock.go .vis,.tries.go .t-img span){animation-name:mvwipe}
+.mock.go :is(.top,.eye,h3,p,.btns,.vis,.band span,.foot){animation:mvin var(--mvt) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n,0)*var(--mvs))}
+#work[data-mv="vivant"] .mock.go .vis{animation-name:mvwipe}
 .mock .eye{--n:1}.mock h3{--n:2}.mock p,.mock .vis{--n:3}.mock .btns{--n:4}.mock .band span{--n:5}.mock .band span:nth-child(2){--n:6}.mock .band span:nth-child(3){--n:7}.mock .foot{--n:8}
-.t-cards i:nth-child(2){--n:1}.t-cards i:nth-child(3){--n:2}
 .mvs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
 .mv{display:grid;align-content:start;gap:8px;min-width:0;padding:8px 8px 14px;border:1px solid var(--line-hi);border-radius:6px;background:var(--bg);color:var(--ink);font:15px var(--font);text-align:left;cursor:pointer}
 .mv[aria-pressed="true"]{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
@@ -405,24 +404,17 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
 @keyframes mvl{0%,9%{opacity:0;transform:translateY(var(--d,0))}28%,90%{opacity:var(--o,1);transform:none}100%{opacity:0}}
 @keyframes mvlw{0%,9%{clip-path:inset(0 0 100% 0);transform:scale(1.12)}34%,90%{clip-path:inset(0);transform:none;opacity:1}100%{clip-path:inset(0);opacity:0}}
 .sc .l{--o:.35}
-.tries{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tr{display:grid;place-items:center;aspect-ratio:16/10;padding:10%;border-radius:6px;background:var(--c2,#fff);border:1px solid var(--line);overflow:hidden}
-.t-btn .b{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--font);padding:10px 16px;border-radius:4px;background:var(--c3,#c33);color:var(--on-c3,#fff);cursor:pointer;transition:transform var(--bt,.25s) cubic-bezier(.2,.8,.2,1),box-shadow var(--bt,.25s),filter var(--bt,.25s)}
-.t-btn .b i{font-style:normal;transition:transform var(--bt,.25s) cubic-bezier(.2,.8,.2,1)}
-#work[data-mv="pose"] .t-btn{--bt:0s}
-#work[data-mv="vivant"] .t-btn{--bt:.35s}
-.t-btn .b.on{filter:brightness(.9)}
-#work[data-mv="fluide"] .t-btn .b.on{filter:none;transform:translateY(-2px);box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
-#work[data-mv="vivant"] .t-btn .b.on{filter:none;transform:translateY(-3px) scale(1.04);box-shadow:0 12px 22px -10px rgba(0,0,0,.5)}
-#work[data-mv="vivant"] .t-btn .b.on i{transform:translateX(5px)}
-.t-cards{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;gap:7%;place-items:stretch}
-.t-cards i{display:block;height:100%;border-radius:4px;border-top:3px solid var(--c3,#c33);background:color-mix(in srgb,var(--c1,#222) 13%,var(--c2,#fff))}
-.t-img{padding:0}
-.t-img span{display:block;width:100%;height:100%;background:linear-gradient(135deg,var(--c1,#222),color-mix(in srgb,var(--c1,#222) 55%,var(--c3,#c33)))}
-.tries figcaption b{margin-bottom:2px}
+.vrai{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 20px;margin-top:22px;padding:18px;border-radius:6px;background:var(--bg-alt);border:1px solid var(--line)}
+.vrai>div{flex:1 1 260px}
+.vrai b{font-weight:500;font-size:1.15rem}
+.vrai p{margin-top:4px;color:var(--muted);font-size:15px}
+dialog.essai{display:none;flex-direction:column;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--bg);color:var(--ink)}
+dialog.essai[open]{display:flex}
+.essai .eb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
+.essai iframe{flex:1;width:100%;min-height:0;border:0;background:#111}
 #fcat{margin-top:16px}
 .fcount{font-size:14px;color:var(--faint);margin-top:10px}
-@media (prefers-reduced-motion:reduce){.sc i,.mock.go *,.tries.go *{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.sc i,.mock.go *{animation:none!important}}
 
 /* des choix qui se voient : chaque option montre son résultat */
 .choice.pic{display:inline-flex;align-items:center;gap:8px}
@@ -505,9 +497,7 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
   .mv{grid-template-columns:118px 1fr;column-gap:10px;padding:8px}
   .mv .sc{grid-row:1/4}
   .mv b,.mv small{padding-inline:0}
-  .tries{grid-template-columns:1fr}
-  .tries figure{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center}
-  .tries figcaption{margin-top:0}
+  .essai .eb .choice{padding-inline:11px}
   .mock .mini{display:none}
   .mock .hero{grid-template-columns:1fr .5fr;gap:14px;padding:22px 16px}
   .mock .band{padding:0 16px 18px;gap:8px}
@@ -638,15 +628,13 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
       <section class="step" data-panel="5" id="e5" aria-labelledby="t5">
         <p class="n">Étape 5 sur 7</p>
         <h2 id="t5">Le mouvement</h2>
-        <p class="tip">Un site peut rester immobile, ou s'animer quand on le parcourt. <b>Choisissez l'ambiance :</b> les trois exemples bougent sous vos yeux, et l'aperçu de votre site rejoue son arrivée. Le détail de chaque animation, je m'en occupe en construisant le site.</p>
+        <p class="tip">Un site peut rester immobile, ou s'animer quand on le parcourt. <b>Choisissez l'ambiance :</b> les trois exemples bougent sous vos yeux, l'aperçu de votre site rejoue son arrivée, et le vrai test vous fait parcourir une page animée. Le détail de chaque animation, je m'en occupe en construisant le site.</p>
         <div class="mvs" id="motion" role="group" aria-label="Le mouvement du site"></div>
-        <p class="label" style="margin-top:26px">Essayez : voici ce que votre choix change</p>
-        <div class="tries" id="tries">
-          <figure><div class="tr t-btn"><span class="b" id="tryBtn">Réserver <i aria-hidden="true">→</i></span></div><figcaption><b>Un bouton</b>Passez la souris dessus, ou touchez-le.</figcaption></figure>
-          <figure><div class="tr t-cards" aria-hidden="true"><i></i><i></i><i></i></div><figcaption><b>Une suite de blocs</b>Leur arrivée quand on descend dans la page.</figcaption></figure>
-          <figure><div class="tr t-img" aria-hidden="true"><span></span></div><figcaption><b>Une photo</b>La façon dont elle apparaît.</figcaption></figure>
+        <div class="vrai">
+          <div><b>Le vrai test</b><p>Parcourez une page d'exemple faite avec de vraies animations, à vos couleurs et dans votre police. Faites défiler, touchez, cliquez : c'est le genre de mouvement que votre site aura.</p></div>
+          <button class="btn primary" type="button" id="essayer">Essayer en vrai</button>
         </div>
-        <div class="propose" style="margin-top:14px"><button class="btn small" type="button" id="replay">Rejouer</button><p>Rejoue les essais et l'arrivée de votre page dans l'aperçu.</p></div>
+        <div class="propose" style="margin-top:14px"><button class="btn small" type="button" id="replay">Rejouer l'aperçu</button><p>Rejoue l'arrivée de votre page dans l'aperçu.</p></div>
         <p class="tip">Si un visiteur a demandé à son appareil de réduire les animations, le site reste immobile pour lui, quel que soit votre choix.</p>
       </section>
 
@@ -726,6 +714,15 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
       <p class="next"><button type="button" class="linkish" data-go="7">Voir ma charte complète</button> : versions du logo, codes des couleurs, interdits, applications.</p>
     </aside>
   </div>
+
+  <!-- le vrai test : une page de la banque d'animations, en plein écran, aux couleurs du client -->
+  <dialog class="essai" id="essai" aria-label="Essai des animations">
+    <div class="eb">
+      <div class="choices" id="essaiMv" role="group" aria-label="Ambiance à essayer"></div>
+      <button class="btn small primary" type="button" id="essaiOk">Garder et fermer</button>
+    </div>
+    <iframe id="essaiF" title="Page d'exemple animée"></iframe>
+  </dialog>
 
   <section class="done" data-panel="7" id="charte" aria-labelledby="t7">
     <div class="page">
@@ -1185,6 +1182,8 @@ function render(){
     $("fcount").textContent = `${FONTS.length} polices en tout, rangées en ${CATS.length} styles. Toutes sont gratuites et libres d'utilisation.`; }
   press("#fcat .choice", b => b.dataset.v === state.fcat);
   press("#motion .mv", b => b.dataset.v === state.motion);
+  press("#essaiMv .choice", b => b.dataset.v === state.motion);
+  $("essayer").textContent = `Essayer « ${MOTIONS.find(m => m[0] === state.motion)[1]} » en vrai`;
   $("work").dataset.mv = state.motion;
   press("#trade .choice", b => b.dataset.v === state.trade);
   press("#fonts .font", b => b.dataset.k === state.font);
@@ -1375,7 +1374,15 @@ function ensure(keys){
   Promise.all(todo.map(k => document.fonts.load(`600 40px "${fontOf(k)[2]}"`))).catch(() => {}).then(() => { ideaKey = ""; render(); });
 }
 // rejoue l'arrivée de la page dans l'aperçu, et les essais de l'étape « Le mouvement »
-function play(){ for (const el of [$("mock"), $("tries")]) { el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); } }
+function play(){ const el = $("mock"); el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); }
+// le vrai test : une page de la banque d'animations (animations/essai.html), quelques sections par ambiance, aux couleurs et dans la police du client
+const ESSAIS = { pose: "p=bases2", fluide: "p=bases&s=hero,reveal,figs,tabs,acc,btn,tl", vivant: "p=premium&s=hero,kine,glow,story,deck,act" };
+function essaiLoad(){ const d = data(), f = fontOf(state.font);
+  essaiGo(`animations/essai.html?${state.motion}#${ESSAIS[state.motion]}&c1=${d.principale.slice(1)}&c2=${d.fond.slice(1)}&c3=${d.boutons.slice(1)}&f=${encodeURIComponent(f[2])}${["moderne", "ronde"].includes(f[4]) ? "&corps=1" : ""}`); }
+// le cadre change de page sans ajouter d'entrée à l'historique (sinon le bouton retour reculerait dans le cadre)
+function essaiGo(url){ try { $("essaiF").contentWindow.location.replace(new URL(url, location.href).href); } catch (_) { $("essaiF").src = url; } }
+function essaiClose(){ if (!$("essai").open) return; $("essai").close(); essaiGo("about:blank"); }
+const essaiBack = () => history.state?.essai ? history.back() : essaiClose();
 const WIDE = matchMedia("(min-width:901px)");
 function placeTry(){
   const inSide = step === 6 && state.logoMode === "creer" && WIDE.matches, t = $("try");
@@ -1397,7 +1404,12 @@ $("fcat").addEventListener("click", e => { const b = e.target.closest(".choice")
 $("motion").innerHTML = MOTIONS.map(([k, n, d, who]) => `<button type="button" class="mv" data-v="${k}" aria-pressed="false"><span class="sc" aria-hidden="true"><i class="t"></i><i class="l"></i><i class="l s"></i><i class="k"></i><i class="p"></i></span><b>${n}</b><small>${d}</small><small class="who">${who}</small></button>`).join("");
 $("motion").addEventListener("click", e => { const b = e.target.closest(".mv"); if (!b) return; state.motion = b.dataset.v; render(); play(); });
 $("replay").addEventListener("click", play);
-{ const tb = $("tryBtn"), on = v => () => tb.classList.toggle("on", v); tb.addEventListener("pointerenter", on(true)); tb.addEventListener("pointerleave", on(false)); tb.addEventListener("pointerdown", on(true)); tb.addEventListener("pointerup", () => setTimeout(on(false), 500)); }
+$("essaiMv").innerHTML = MOTIONS.map(([k, n]) => `<button type="button" class="choice" data-v="${k}" aria-pressed="false">${n}</button>`).join("");
+$("essaiMv").addEventListener("click", e => { const b = e.target.closest(".choice"); if (!b || b.dataset.v === state.motion) return; state.motion = b.dataset.v; render(); essaiLoad(); });
+$("essayer").addEventListener("click", () => { $("essai").showModal(); essaiLoad(); history.pushState({ step, essai: 1 }, ""); });
+$("essaiOk").addEventListener("click", essaiBack);
+$("essai").addEventListener("cancel", e => { e.preventDefault(); essaiBack(); });
+addEventListener("popstate", essaiClose);   // bouton retour du téléphone : on ferme l'essai
 
 const one = (id, key) => $(id).addEventListener("click", e => { const b = e.target.closest(".choice"); if (!b) return; state[key] = b.dataset.v; render(); });
 one("trade", "trade"); one("logoMode", "logoMode"); one("shape", "shape"); one("layout", "layout");

@@ -87,6 +87,18 @@ a{color:inherit}
 .zero-side{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
 
 /* le calcul sur la durée */
+.pay{padding-top:clamp(64px,8vw,104px)}
+.pay h2{font-weight:400;font-size:clamp(2rem,1.4rem + 2.2vw,3rem);line-height:1.06;letter-spacing:-.02em;max-width:20ch}
+.pay .sub{color:var(--muted);margin-top:12px;max-width:56ch}
+.pay dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 clamp(24px,4vw,56px);margin:clamp(24px,3vw,36px) 0 0;border-top:1px solid var(--line)}
+.pay dl div{padding:22px 0;border-bottom:1px solid var(--line)}
+.pay dt{font-weight:500;font-size:clamp(1.15rem,1.05rem + .4vw,1.35rem);letter-spacing:-.01em}
+.pay dd{margin:6px 0 0;color:var(--muted);max-width:44ch}
+.pay .suite{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:28px}
+.pay .suite span{color:var(--muted);font-size:15.5px}
+.pay .source{margin-top:18px;font-size:14px;color:var(--faint);max-width:70ch}
+.pay .source a{color:inherit}
+@media (max-width:700px){.pay dl{grid-template-columns:1fr}}
 .market{padding-top:clamp(64px,8vw,104px)}
 .market h2{font-weight:400;font-size:clamp(2rem,1.4rem + 2.2vw,3rem);line-height:1.06;letter-spacing:-.02em;max-width:22ch}
 .market .sub{color:var(--muted);margin-top:12px;max-width:56ch}
@@ -234,6 +246,19 @@ a{color:inherit}
     </div>
   </section>
 
+  <section class="pay page" id="paiement" aria-labelledby="t-pay">
+    <h2 id="t-pay">Votre site encaisse&nbsp;? L'argent va directement chez vous.</h2>
+    <p class="sub">Réservation payée, commande, boutique : quand votre site prend des paiements, voici comment ça se passe.</p>
+    <dl>
+      <div><dt>Aucune commission Saitora</dt><dd>Votre abonnement couvre mon travail. Je ne prends rien sur vos ventes, quel que soit votre chiffre.</dd></div>
+      <div><dt>La caisse est à votre nom</dt><dd>Les paiements par carte passent par Stripe, sur un compte qui vous appartient. L'argent arrive sur votre banque, sans passer par moi.</dd></div>
+      <div><dt>Un seul compte à ouvrir</dt><dd>Un quart d'heure, avec moi à côté de vous. L'hébergement et toute la technique, je m'en occupe.</dd></div>
+      <div><dt>Si vous arrêtez, vous repartez avec tout</dt><dd>Votre site, vos réservations et votre nom de domaine. Vous me retirez l'accès à la caisse en deux clics.</dd></div>
+    </dl>
+    <div class="suite"><a class="btn" href="guides/vos-comptes.pdf" target="_blank" rel="noopener">Voir le guide pas à pas (PDF)</a><span>Cinq pages, à lire tranquillement avant notre rendez-vous.</span></div>
+    <p class="source">Stripe prélève sa propre commission sur chaque paiement, comme tout service de paiement par carte. Son tarif du jour est sur <a href="https://stripe.com/fr/pricing" target="_blank" rel="noopener">stripe.com/fr/pricing</a>.</p>
+  </section>
+
   <section class="market page" aria-labelledby="t-market">
     <h2 id="t-market">Près de deux fois moins cher qu'un freelance</h2>
     <p class="sub">Ce que coûte un site vitrine sur 3 ans, création et maintenance comprises.</p>
@@ -269,6 +294,7 @@ a{color:inherit}
     <div class="list">
       <details open><summary>Je m'engage pour combien de temps ?</summary><p>12 mois pour les formules Essentiel et Pro, puis vous pouvez arrêter quand vous voulez, avec un mois de préavis. 24 mois pour la formule sans avance, puisque la création y est étalée. Tout est détaillé dans les <a href="cgv.html">conditions générales de vente</a>.</p></details>
       <details><summary>Que se passe-t-il si j'arrête l'abonnement ?</summary><p>Vous gardez votre nom de domaine, il est à votre nom. Je vous remets les fichiers de votre site pour que vous puissiez le faire héberger ailleurs. Rien n'est pris en otage.</p></details>
+      <details><summary>Vous prenez une commission sur mes ventes ?</summary><p>Non. Quand votre site encaisse, l'argent va de la carte de votre client à votre compte en banque, par un compte Stripe à votre nom. Stripe prélève sa commission, moi rien : mon travail est payé par l'abonnement. <a href="#paiement">Voir comment ça se passe</a>.</p></details>
       <details><summary>Le nom de domaine est à qui ?</summary><p>À vous. Il est enregistré à votre nom dès le départ ; je m'occupe seulement de le renouveler pour vous chaque année.</p></details>
       <details><summary>C'est quoi, « une petite modification » ?</summary><p>Changer des horaires, un prix, une photo, un texte. Une nouvelle page ou une nouvelle fonction, c'est un petit devis à part.</p></details>
       <details><summary>J'ai déjà un logo et des couleurs, vous les gardez ?</summary><p>Bien sûr : votre site est fait à votre image. Vous pouvez <a href="charte.html">présenter votre charte graphique ici</a> (logo, couleurs, style), elle sera jointe à votre demande. Pas encore de logo ? On en pose les bases ensemble.</p></details>

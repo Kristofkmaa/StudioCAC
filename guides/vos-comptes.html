@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Vos comptes, pas à pas · Saitora</title>
+<!-- Le guide remis au client quand son site doit enregistrer des réservations ou encaisser. Fait pour être imprimé (A4, 6 pages).
+     Le PDF à côté (vos-comptes.pdf) se refait avec : node outils/guide-pdf.js -->
+<style>
+@font-face{font-family:"Inter Tight";font-weight:400;src:url(../polices/inter-tight-400-normal-latin.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:500;src:url(../polices/inter-tight-500-normal-latin.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight";font-weight:600;src:url(../polices/inter-tight-600-normal-latin.woff2) format("woff2")}
+@font-face{font-family:"Inter Tight Contour";font-weight:500;src:url(../polices/inter-tight-500-contour-latin.woff2) format("woff2")}
+:root{--encre:#012624;--vert:#0E5F58;--doux:#4A625D;--trait:#C9D6D2;--menthe:#DDF5F1;--rose:#F6E4F8;--papier:#fff;--fond:#E9EEEC}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;overflow-x:clip}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 11.5pt/1.5 "Inter Tight",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3,p,ul,ol{margin:0}
+ul,ol{padding:0;list-style:none}
+.page{position:relative;width:210mm;min-height:297mm;margin:10mm auto;padding:18mm 18mm 22mm;background:var(--papier);box-shadow:0 10px 40px rgba(1,38,36,.14);display:flex;flex-direction:column}
+.pied{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;align-items:center;font-size:8.5pt;color:var(--doux);border-top:1px solid var(--trait);padding-top:3mm}
+.marque{display:inline-flex;align-items:center;gap:2.4mm;font-weight:500;letter-spacing:.14em;font-size:9pt;color:var(--encre)}
+.marque svg{width:5.4mm;height:auto;fill:var(--encre)}
+.marque circle{fill:var(--vert)}
+.rep{font-size:9pt;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--vert)}
+h2{margin-top:3mm;font-size:27pt;font-weight:500;letter-spacing:-.035em;line-height:1.02}
+h2 .ct{font-family:"Inter Tight Contour","Inter Tight",sans-serif;letter-spacing:-.015em;color:transparent;-webkit-text-stroke:.9pt var(--encre)}
+.chapo{margin-top:5mm;max-width:150mm;font-size:13pt;line-height:1.45;color:var(--doux)}
+h3{font-size:12.5pt;font-weight:600;letter-spacing:-.01em}
+b{font-weight:600}
+a{color:inherit;text-decoration:underline;text-decoration-color:var(--trait);text-underline-offset:2px}
+
+/* la couverture */
+.couv{background:var(--encre);color:#EDFFFE;justify-content:space-between}
+.couv .marque{color:#EDFFFE;font-size:11pt}.couv .marque svg{fill:#EDFFFE;width:7mm}.couv .marque circle{fill:#CBFFFC}
+.couv h1{font-size:58pt;font-weight:500;letter-spacing:-.045em;line-height:.95}
+.couv h1 .ct{display:block;font-family:"Inter Tight Contour","Inter Tight",sans-serif;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.2pt #CBFFFC}
+.couv .sous{margin-top:8mm;max-width:125mm;font-size:14pt;line-height:1.45;color:#C9D6D2}
+.couv .bande{height:3mm;border-radius:2mm;background:linear-gradient(90deg,#CBFFFC,#EDFFFE 30%,#FAD1FF 75%,#E9BEF2)}
+.couv dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6mm 10mm}
+.couv dt{font-size:8.5pt;letter-spacing:.14em;text-transform:uppercase;color:#9DB3AE}
+.couv dd{margin:2mm 0 0;height:9mm;border-bottom:1px solid rgba(237,255,254,.4)}
+.couv .pied{color:#9DB3AE;border-color:rgba(237,255,254,.2)}
+
+/* les blocs */
+.deux{margin-top:9mm;display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+.carte{padding:6mm;border:1px solid var(--trait);border-radius:4mm;break-inside:avoid}
+.carte.menthe{background:var(--menthe);border-color:transparent}
+.carte.rose{background:var(--rose);border-color:transparent}
+.carte p{margin-top:2mm;color:var(--doux);font-size:11pt}
+.carte .num{display:block;margin-bottom:3mm;font-size:9pt;font-weight:500;letter-spacing:.14em;color:var(--vert)}
+.liste{margin-top:8mm;border-top:1px solid var(--trait)}
+.liste li{display:grid;grid-template-columns:7mm 1fr;gap:4mm;align-items:start;padding:6mm 0;border-bottom:1px solid var(--trait);break-inside:avoid}
+.liste h3{font-size:13.5pt}
+.liste p{margin-top:1.4mm;color:var(--doux);font-size:11.5pt}
+.case{width:5.4mm;height:5.4mm;margin-top:.6mm;border:1.2pt solid var(--encre);border-radius:1.2mm}
+.pas{margin-top:8mm;counter-reset:pas}
+.pas li{position:relative;padding:0 0 6mm 15mm;break-inside:avoid}
+.pas li::before{counter-increment:pas;content:counter(pas);position:absolute;left:0;top:-.6mm;width:9mm;height:9mm;border-radius:50%;background:var(--encre);color:#EDFFFE;display:grid;place-items:center;font-size:11pt;font-weight:500}
+.pas li::after{content:"";position:absolute;left:4.5mm;top:10mm;bottom:1mm;width:1px;background:var(--trait)}
+.pas li:last-child::after{display:none}
+.pas p{margin-top:1mm;color:var(--doux);font-size:10.5pt}
+.pas .vu{margin-top:2.4mm;padding:2.6mm 4mm;border-radius:2.4mm;background:var(--fond);font-size:10pt;color:var(--encre)}
+.pas .vu b{letter-spacing:.02em}
+.ligne{display:inline-block;min-width:62mm;border-bottom:1px solid var(--encre);height:5mm;vertical-align:bottom}
+.faits{margin-top:7mm;display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+.faits div{padding:4mm 5mm;border-radius:3mm;background:var(--menthe)}
+.faits.r div{background:var(--rose)}
+.faits span{display:block;font-size:8.5pt;letter-spacing:.12em;text-transform:uppercase;color:var(--vert)}
+.faits b{display:block;margin-top:1.4mm;font-size:12pt;font-weight:500;letter-spacing:-.01em;line-height:1.2}
+.note{margin-top:6mm;padding:5mm 6mm;border-left:2.4pt solid var(--vert);background:var(--fond);border-radius:0 3mm 3mm 0;font-size:10.5pt;break-inside:avoid}
+.non li,.oui li{position:relative;padding:2.6mm 0 2.6mm 9mm;border-bottom:1px solid var(--trait);font-size:11pt}
+.non li::before,.oui li::before{position:absolute;left:0;top:2.4mm;font-weight:600}
+.non li::before{content:"✕";color:#A23B3B}.oui li::before{content:"✓";color:var(--vert)}
+.suite{margin-top:8mm;display:grid;grid-template-columns:repeat(4,1fr);gap:3mm}
+.suite li{padding:4mm;border-top:2.4pt solid var(--encre);font-size:10pt;color:var(--doux)}
+.suite b{display:block;margin-bottom:1.4mm;font-size:11pt;color:var(--encre)}
+.fiche{margin-top:8mm;display:grid;grid-template-columns:1fr 1fr;gap:5mm 8mm}
+.fiche div{border-bottom:1px solid var(--encre);padding-bottom:9mm}
+.fiche span{font-size:8.5pt;letter-spacing:.12em;text-transform:uppercase;color:var(--doux)}
+.pousse{margin-top:auto}
+
+@media screen and (max-width:820px){
+  body{font-size:15px}
+  .page{width:auto;min-height:0;margin:12px;padding:28px 20px 76px}
+  .pied{left:20px;right:20px;bottom:18px}
+  .deux,.faits,.suite,.fiche,.couv dl{grid-template-columns:1fr}
+  .couv{gap:40px}.couv h1{font-size:15vw}
+  h2{font-size:9vw}
+  .ligne{min-width:0;width:100%}
+}
+@page{size:A4;margin:0}
+@media print{
+  body{background:none}
+  .page{margin:0;box-shadow:none;height:297mm;min-height:0;overflow:hidden;break-after:page}
+  .page:last-child{break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<section class="page couv">
+  <span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span>
+  <div>
+    <h1>Vos comptes, <span class="ct">pas à pas.</span></h1>
+    <p class="sous">Le petit guide pour ouvrir les deux comptes dont votre site a besoin pour prendre des réservations et encaisser. Vingt minutes, et je suis à côté de vous.</p>
+  </div>
+  <div>
+    <dl>
+      <div><dt>Préparé pour</dt><dd></dd></div>
+      <div><dt>Le</dt><dd></dd></div>
+    </dl>
+    <div class="bande" style="margin-top:12mm"></div>
+  </div>
+  <div class="pied"><span>saitora.fr</span><span>contact@saitora.fr</span></div>
+</section>
+
+<section class="page">
+  <p class="rep">Avant de commencer</p>
+  <h2>Deux comptes, <span class="ct">tous les deux à vous.</span></h2>
+  <p class="chapo">Votre nouveau site va faire plus qu'une vitrine : il va garder vos réservations et recevoir des paiements. Pour ça, il s'appuie sur deux services connus. Les deux comptes sont ouverts à votre nom.</p>
+
+  <div class="deux">
+    <div class="carte menthe"><span class="num">COMPTE 1</span><h3>Cloudflare, la maison du site</h3><p>Il héberge votre site et garde vos réservations en sécurité. C'est lui qui fait que le site répond vite, jour et nuit.</p></div>
+    <div class="carte rose"><span class="num">COMPTE 2</span><h3>Stripe, la caisse</h3><p>Il encaisse les paiements par carte de vos clients et verse l'argent sur votre compte en banque.</p></div>
+  </div>
+
+  <ul class="liste">
+    <li><span class="oui" aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>Tout est à votre nom</h3><p>Vous créez les comptes avec votre adresse e-mail. Vous en êtes le seul propriétaire.</p></div></li>
+    <li><span aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>L'argent va directement chez vous</h3><p>De la carte de votre client à votre banque. Saitora ne touche jamais votre argent.</p></div></li>
+    <li><span aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>Je suis seulement invité</h3><p>Vous m'ouvrez un accès pour installer et entretenir le site. Je n'ai jamais votre mot de passe.</p></div></li>
+    <li><span aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>Vous pouvez arrêter quand vous voulez</h3><p>Vous me retirez l'accès en deux clics et vous gardez tout : le site, les réservations, l'argent.</p></div></li>
+  </ul>
+  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 2</span></div>
+</section>
+
+<section class="page">
+  <p class="rep">À préparer</p>
+  <h2>Ce qu'il vous faut <span class="ct">sous la main.</span></h2>
+  <p class="chapo">Rien de compliqué. Rassemblez ces éléments avant notre rendez-vous, et tout se fait en une fois.</p>
+
+  <ul class="liste">
+    <li><span class="case"></span><div><h3>Une adresse e-mail que vous lisez vraiment</h3><p>Les deux services y envoient leurs messages importants. Évitez une adresse que vous n'ouvrez jamais.</p></div></li>
+    <li><span class="case"></span><div><h3>Votre téléphone portable</h3><p>Pour recevoir les codes de vérification et protéger vos comptes.</p></div></li>
+    <li><span class="case"></span><div><h3>Votre pièce d'identité</h3><p>Carte d'identité ou passeport. Stripe est obligé de vérifier qui encaisse, comme une banque.</p></div></li>
+    <li><span class="case"></span><div><h3>Le numéro SIRET et l'adresse de votre société</h3><p>Ils figurent sur votre extrait Kbis ou votre avis de situation INSEE.</p></div></li>
+    <li><span class="case"></span><div><h3>Un RIB professionnel</h3><p>C'est sur ce compte que Stripe versera l'argent de vos ventes.</p></div></li>
+    <li><span class="case"></span><div><h3>Vingt minutes au calme</h3><p>Ensemble, sur place ou en visio. Vous tapez, je vous guide.</p></div></li>
+  </ul>
+
+  <div class="note pousse"><b>Vous avez déjà un compte Stripe ?</b> Parfait, on garde le vôtre. Il n'y a rien à recréer : il suffira de m'inviter dessus (page 5, étape 5).</div>
+  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 3</span></div>
+</section>
+
+<section class="page">
+  <p class="rep">Compte 1</p>
+  <h2>Cloudflare, <span class="ct">la maison du site.</span></h2>
+  <div class="faits">
+    <div><span>À quoi ça sert</span><b>Héberger le site et garder vos réservations</b></div>
+    <div><span>Ce que ça coûte</span><b>Rien : l'offre gratuite suffit à un commerce</b></div>
+    <div><span>Durée</span><b>Environ 8 minutes</b></div>
+  </div>
+
+  <ol class="pas">
+    <li><h3>Créez votre compte</h3><p>Allez sur <b>dash.cloudflare.com/sign-up</b>. Entrez votre adresse e-mail et choisissez un mot de passe que vous n'utilisez nulle part ailleurs.</p><p class="vu">Si on vous propose une offre, choisissez <b>Free</b> (gratuite). Aucune carte bancaire n'est demandée.</p></li>
+    <li><h3>Confirmez votre adresse e-mail</h3><p>Cloudflare vous envoie un message. Ouvrez-le et cliquez sur le lien. Regardez dans les indésirables s'il n'arrive pas.</p></li>
+    <li><h3>Protégez le compte avec votre téléphone</h3><p>Dans votre profil, activez la « vérification en deux étapes ». À chaque connexion, un code s'affichera sur votre téléphone : même avec votre mot de passe, personne d'autre ne peut entrer.</p></li>
+    <li><h3>Invitez Saitora</h3><p>Dans le menu, ouvrez <b>Manage Account</b>, puis <b>Members</b>, puis <b>Invite</b>. Entrez l'adresse ci-dessous et choisissez le rôle <b>Administrator</b>.</p><p class="vu">Adresse à inviter : <span class="ligne"></span></p></li>
+    <li><h3>C'est terminé pour vous</h3><p>Je reçois l'invitation et j'installe votre site. Vous n'avez plus rien à faire sur ce compte, sauf le garder.</p></li>
+  </ol>
+
+  <div class="note pousse">Le site de Cloudflare est en partie en anglais. Les mots à repérer sont écrits <b>en gras</b> dans ce guide, tels qu'ils apparaissent à l'écran. Si un bouton a changé de nom, je vous le montre.</div>
+  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 4</span></div>
+</section>
+
+<section class="page">
+  <p class="rep">Compte 2</p>
+  <h2>Stripe, <span class="ct">la caisse.</span></h2>
+  <div class="faits r">
+    <div><span>À quoi ça sert</span><b>Encaisser par carte et vous verser l'argent</b></div>
+    <div><span>Ce que ça coûte</span><b>Pas d'abonnement : une commission par paiement</b></div>
+    <div><span>Durée</span><b>Environ 12 minutes</b></div>
+  </div>
+
+  <ol class="pas">
+    <li><h3>Créez votre compte</h3><p>Allez sur <b>dashboard.stripe.com/register</b>. Entrez votre adresse e-mail, votre nom et un mot de passe réservé à ce compte.</p></li>
+    <li><h3>Dites à Stripe qui vous êtes</h3><p>Stripe demande votre identité, votre société (SIRET, adresse, activité) et votre RIB. C'est la loi, comme à l'ouverture d'un compte en banque. <b>Vous seul pouvez remplir cette partie.</b></p><p class="vu">Tant que ce n'est pas validé, on peut faire des essais, mais pas encaisser pour de vrai.</p></li>
+    <li><h3>Protégez le compte avec votre téléphone</h3><p>Activez la vérification en deux étapes, comme pour le premier compte.</p></li>
+    <li><h3>Choisissez ce que verront vos clients</h3><p>Le nom qui apparaîtra sur leur relevé bancaire, et l'e-mail et le téléphone de votre commerce. Un nom clair évite les contestations.</p></li>
+    <li><h3>Invitez Saitora</h3><p>Dans les réglages, ouvrez <b>Team</b> (Équipe) et ajoutez un membre avec l'adresse et le rôle ci-dessous.</p><p class="vu">Adresse à inviter : <span class="ligne"></span><br>Rôle à choisir : <span class="ligne" style="margin-top:3mm"></span></p></li>
+  </ol>
+
+  <div class="note pousse"><b>La commission de Stripe.</b> Elle est prise sur chaque paiement, avant le versement : de l'ordre de 1,5&nbsp;% + 0,25&nbsp;€ pour une carte européenne classique, davantage pour une carte professionnelle ou étrangère. Le tarif exact du jour est sur <b>stripe.com/fr/pricing</b> ; on le regarde ensemble.</div>
+  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 5</span></div>
+</section>
+
+<section class="page">
+  <p class="rep">À garder</p>
+  <h2>Les bons réflexes, <span class="ct">et la suite.</span></h2>
+
+  <div class="deux">
+    <div><h3 style="margin-bottom:2mm">Ce que je ne vous demanderai jamais</h3>
+      <ul class="non"><li>Votre mot de passe</li><li>Un code reçu sur votre téléphone</li><li>Le numéro de votre carte bancaire</li></ul></div>
+    <div><h3 style="margin-bottom:2mm">Ce qui vous protège</h3>
+      <ul class="oui"><li>Un mot de passe différent par compte</li><li>La vérification en deux étapes</li><li>Un doute sur un e-mail ? Appelez-moi avant de cliquer</li></ul></div>
+  </div>
+
+  <h3 style="margin-top:9mm">Ce qui se passe après</h3>
+  <ol class="suite">
+    <li><b>1. J'installe</b>Je branche le site sur vos deux comptes.</li>
+    <li><b>2. On essaie</b>De fausses réservations, sans vrai argent.</li>
+    <li><b>3. Un vrai paiement</b>Un petit montant, ensemble, puis remboursé.</li>
+    <li><b>4. On ouvre</b>Seulement quand tout a marché devant vous.</li>
+  </ol>
+
+  <div class="note"><b>Où voir votre argent ?</b> Dans votre compte Stripe : chaque paiement y apparaît tout de suite, et les versements vers votre banque partent automatiquement.</div>
+
+  <h3 style="margin-top:9mm">Votre fiche</h3>
+  <p style="margin-top:1mm;font-size:10pt;color:var(--doux)">À remplir et à ranger avec vos papiers. N'écrivez jamais vos mots de passe ici.</p>
+  <div class="fiche">
+    <div><span>E-mail du compte Cloudflare</span></div>
+    <div><span>E-mail du compte Stripe</span></div>
+    <div><span>Comptes créés le</span></div>
+    <div><span>Saitora invité le</span></div>
+  </div>
+
+  <p class="pousse" style="font-size:12pt"><b>Une question ?</b> contact@saitora.fr · saitora.fr</p>
+  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 6</span></div>
+</section>
+
+</body>
+</html>

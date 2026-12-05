@@ -15,6 +15,10 @@ Il sert à nous deux : à toi pour savoir quoi demander au client et où cliquer
 
 Pourquoi : c'est sa société qui encaisse, c'est donc elle que Stripe doit contrôler (identité, SIRET, compte bancaire). Et si tout était sur un seul compte à toi, un problème chez un client pourrait bloquer tous les autres.
 
+## Le guide à remettre au client
+
+`guides/vos-comptes.pdf` (6 pages A4, à imprimer ou à envoyer) explique tout ça au client avec ses mots : pourquoi deux comptes, quoi préparer, les étapes de chaque compte, les bons réflexes, et une fiche à remplir. Avant de le donner, écris à la main sur la couverture le nom du client et la date, et page 4 et 5 l'adresse à inviter et le rôle Stripe. Sa source est `guides/vos-comptes.html` ; après une modification, refaire le PDF avec `node outils/guide-pdf.js`. **Si ce guide-ci change (une étape, un tarif), corriger aussi celui du client.**
+
 ## Ce que tu demandes au client au départ
 
 1. Une adresse e-mail qu'il lit vraiment (les deux services y envoient leurs alertes).

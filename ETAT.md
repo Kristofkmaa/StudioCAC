@@ -65,7 +65,7 @@ Méthode décidée le 5 décembre 2026, détaillée dans `CLAUDE.md` : la sessio
 
 | Commande | Session | Branche | État |
 |---|---|---|---|
-| La Grotte Napoléon | https://claude.ai/code/session_01Tg9JuSiaZ5CgT2Q31fZmzo | celle que la session a reçue (partie de la branche de travail) | Ouverte le 5 décembre 2026. Demande : un calendrier que le gérant remplit (types de séances) et une saisie date + heure pour bloquer un créneau quand une réservation vient de GetYourGuide ou d'un autre site. En cours. |
+| La Grotte Napoléon | https://claude.ai/code/session_01Tg9JuSiaZ5CgT2Q31fZmzo | celle que la session a reçue (partie de la branche de travail) | Ouverte le 5 décembre 2026. Demande : un calendrier que le gérant remplit (types de séances) et une saisie date + heure pour bloquer un créneau quand une réservation vient de GetYourGuide ou d'un autre site. **Première version en ligne le 5 décembre 2026** (d'après la session de commande) : page du gérant `clients/la-grotte-napoleon/gestion.html` (non indexée, sans lien depuis le site), qui bloque des places en créant une réservation sans commande dans le calendrier WooCommerce Bookings de l'ancien site, que `reserver.html` lit déjà ; connexion par mot de passe d'application WordPress, gardé sur l'appareil du gérant. **Pas vérifié : la vraie connexion et un vrai blocage** (il faut le compte WordPress du père). En attente de l'utilisateur : un premier essai réel, et la liste des types de séance au-delà des deux formules. Détail dans `clients/la-grotte-napoleon/NOTES.md`. |
 
 ## Décisions prises
 

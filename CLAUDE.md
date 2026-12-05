@@ -30,6 +30,10 @@ Décidé le 5 décembre 2026. Chaque commande (un site client, avec son applicat
 - **Session de commande** : elle suit le skill `nouveau-site`, travaille seulement dans `clients/<nom>/` (l'application éventuelle dans `clients/<nom>/app/`), écrit ses notes dans `clients/<nom>/NOTES.md` et **ne touche pas** à `ETAT.md`, à `accueil.html` ni aux fichiers de `commun/` (ils appartiennent à la session maître : deux sessions qui les modifient en même temps se marchent dessus). Elle publie comme d'habitude, donne ses liens, et prévient la session maître quand un état important change.
 - Si l'utilisateur écrit directement dans une session de commande, elle répond et travaille normalement.
 
+## Site qui enregistre ou encaisse : les comptes du client
+
+Dès qu'un site doit garder des données (réservations) ou encaisser (Stripe), suivre `guides/comptes-cloudflare-stripe.md` : les comptes Cloudflare et Stripe sont au nom du client, l'utilisateur y est invité, et aucune clé ne passe par le dépôt ni par la conversation. Corriger le guide dès qu'un écran ou un tarif a changé.
+
 ## Le labo
 
 `labo/` : zone d'essais de design libre (GSAP, Three.js, shaders, React si besoin), hors sites clients. Un essai par dossier numéroté, listé dans `labo/index.html` ; règles dans `labo/LISEZMOI.md`.

@@ -1,6 +1,6 @@
 ---
 name: nouveau-site
-description: La méthode Saitora pour créer ou refaire un site, client ou démo, du lien de charte jusqu'à la mise en ligne. Elle enchaîne la charte, le tirage du style, les skills de design et de téléphone, les règles apprises au fil du travail, les vérifications et l'enregistrement. À utiliser dès qu'on construit, refait ou retouche en profondeur un site (« fais-moi le site de… », « refais la démo… », un lien de charte reçu par le devis).
+description: La méthode Saitora pour créer ou refaire un site, client ou démo, du lien de charte jusqu'à la mise en ligne. Elle enchaîne la charte, le tirage du style, les skills de design et de téléphone, les règles apprises au fil du travail, les vérifications, l'enregistrement et l'hébergement sur Cloudflare (projet du client, adresse de test, bascule sur son domaine). À utiliser dès qu'on construit, refait ou retouche en profondeur un site (« fais-moi le site de… », « refais la démo… », un lien de charte reçu par le devis).
 ---
 
 # Créer un site Saitora
@@ -62,5 +62,14 @@ python3 outils/tirage.py <nom> --enregistrer
 ```
 - Pour une démo : mettre à jour sa ligne dans `commun/demos.js` (texte, famille), refaire les aperçus (`node outils/apercus.js <nom>`), l'image de partage si besoin (`node outils/partage.js`), et son exemple dans `commun/themes.json`.
 - **L'appli du commerçant (Saitorapp)** : chaque site a la sienne, faite pour son métier (un coiffeur a l'agenda des rendez-vous, pas la vente ; une boutique a les commandes et le stock ; un gîte les séjours). `python3 outils/saitorapp.py ajoute <nom> --nom "<Nom>" --metier <boutique|institut|hebergement|restaurant|artisan|vitrine> --accent "<couleur de la charte>" --logo clients/<nom>/images/logo.png --site ../../clients/<nom>/` ; elle est dans `saitorapp/<nom>/` et s'installe sur le téléphone avec le nom et le logo du client (voir `saitorapp/LISEZMOI.md`).
-- Commit en français, push (règle de CLAUDE.md).
+- Commit en français, push (règle de CLAUDE.md). Pour un site client, l'hébergement suit à l'étape 7.
 - Compte rendu en français : l'adresse du site, ce qui le rend unique, ce qui est à valider avec le client, et les captures.
+
+## 7. Hébergement (sites clients)
+
+C'est **la session de commande elle-même** qui met son client sur Cloudflare, sans ouvrir d'autre session, en suivant pas à pas les deux fiches de `guides/comptes-cloudflare-stripe.md` :
+- **« Nouveau client sur Cloudflare »**, dès que la première maquette est prête : `python3 outils/publier.py --client <nom> --reglages` (écrit `clients/<nom>/wrangler.jsonc`), essai `cd clients/<nom> && python3 ../../outils/publier.py --client <nom> && npx wrangler deploy --dry-run`, publication sur la branche en ligne, puis guider l'utilisateur pour créer le projet (nom `<nom>`, dossier racine `clients/<nom>`, construction `python3 ../../outils/publier.py --client <nom>`, déploiement `npx wrangler deploy`, dossiers surveillés, constructions des autres branches coupées) et l'adresse de test `<nom>.saitora.fr`.
+- **« Mise en ligne sur le domaine du client »**, le jour de la bascule : la liste à cocher, dans l'ordre, surtout les lignes e-mail et le DNSSEC.
+- Règles : l'utilisateur clique lui-même et envoie des captures ; **Claude ne voit jamais un mot de passe ni une clé** (les secrets se rangent à la main dans Cloudflare, type Secret) ; le domaine est au nom du client ; Stripe toujours au compte du client.
+- Tout ce que le site sert doit être dans `clients/<nom>/` : ce qui est hors du dossier (les polices de `../../polices/`) est recopié par `publier.py`, mais un lien vers une page de Saitora devient un lien vers saitora.fr. Le programme côté serveur, s'il en faut un, va dans `clients/<nom>/serveur/` (jamais servi comme fichier).
+- Noter dans `clients/<nom>/NOTES.md` le nom du projet, les adresses et la date ; prévenir la session maître quand le site est en ligne sur son adresse de test, puis sur son domaine.

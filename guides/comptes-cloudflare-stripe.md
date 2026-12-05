@@ -1,6 +1,6 @@
 # Les comptes : Cloudflare chez Saitora, Stripe chez le client
 
-Guide Saitora, écrit le 5 décembre 2026, refait le même jour après décision de l'utilisateur. À suivre pour **chaque client dont le site doit enregistrer quelque chose ou encaisser** (réservations, boutique, paiement en ligne). Un site vitrine simple n'en a pas besoin.
+Guide Saitora, écrit le 5 décembre 2026, refait le même jour après décision de l'utilisateur. La partie 1 et ses deux fiches (projet Cloudflare, mise en ligne sur le domaine du client) servent pour **chaque client**. Le reste (base de données, Stripe) seulement pour ceux dont le site doit enregistrer quelque chose ou encaisser (réservations, boutique, paiement en ligne).
 
 Il sert à nous deux : à toi pour savoir quoi demander au client et où cliquer, à Claude pour savoir ce qu'il a le droit de faire et ce qu'il ne doit jamais voir.
 
@@ -32,10 +32,122 @@ Il sert à nous deux : à toi pour savoir quoi demander au client et où cliquer
 
 ### Pour chaque client
 
-4. **Créer un projet à son nom** : « Workers & Pages », créer un projet à partir du dépôt GitHub, et indiquer le dossier du client (`clients/<nom>`). Cloudflare oriente aujourd'hui les nouveaux projets vers « Workers » plutôt que « Pages » : prendre ce qu'il propose. À chaque fois que Claude publie, Cloudflare met le site à jour tout seul. *À vérifier sur la Grotte : c'est la première fois qu'on le fait, et le dépôt doit sans doute devenir privé avant (voir `ETAT.md`, « passer en hébergement pro »).*
-5. **Créer sa base de données, rien que pour lui**, et la relier à son projet. Une base par client, jamais une base commune : c'est ce qui permet de lui rendre ses données s'il part, et d'éviter qu'un client voie celles d'un autre.
+4. **Créer un projet à son nom** : suivre la fiche **« Nouveau client sur Cloudflare »** plus bas. À chaque fois que Claude publie, Cloudflare met le site à jour tout seul.
+5. **Créer sa base de données, rien que pour lui**, et la relier à son projet (détail dans la fiche « Nouveau client sur Cloudflare », étape 6). Une base par client, jamais une base commune : c'est ce qui permet de lui rendre ses données s'il part, et d'éviter qu'un client voie celles d'un autre.
 6. **Ranger ses clés secrètes** (celles de Stripe, voir plus bas) dans son projet : réglages du projet, « Variables and Secrets », type **Secret**. Une fois enregistrée, la clé n'est plus lisible par personne, même par toi.
-7. **Le nom de domaine** : le jour de la bascule seulement, on ajoute le domaine du client dans son projet et on change un réglage chez celui qui vend le domaine (OVH ou autre).
+7. **Le nom de domaine** : le jour de la bascule seulement, suivre la fiche **« Mise en ligne sur le domaine du client »** plus bas.
+
+## Fiche : nouveau client sur Cloudflare
+
+Pour **chaque client**, même un site vitrine simple : chaque site a son propre projet Cloudflare, branché sur le même dépôt GitHub mais seulement sur son dossier `clients/<nom>/`. Écrite le 5 décembre 2026 d'après la documentation de Cloudflare et ce qu'on a fait pour saitora ; **pas encore suivie en vrai pour un client** : corriger dès qu'un bouton a changé.
+
+C'est **la session de commande du client** qui s'en occupe : elle prépare les fichiers, puis te guide écran par écran. Tu cliques, tu envoies des captures ; Claude ne voit jamais un mot de passe ni une clé.
+
+Dans cette fiche, `<nom>` est le nom du dossier du client (par exemple `la-grotte-napoleon`) : minuscules, chiffres et tirets.
+
+### Avant (Claude, dans la session de commande)
+
+1. Écrire les réglages du projet : `python3 outils/publier.py --client <nom> --reglages`. Cela crée `clients/<nom>/wrangler.jsonc` (modèle : `outils/hebergement/wrangler-client.jsonc`).
+2. Les essayer comme Cloudflare le fera : `cd clients/<nom> && python3 ../../outils/publier.py --client <nom> && npx wrangler deploy --dry-run`. Le résultat doit lister les fichiers du site, sans erreur. Vérifier dans `_site/` qu'il n'y a ni `NOTES.md`, ni `style.md`, ni `style.json`, ni charte.
+3. Commit, push, et publier sur la branche en ligne comme d'habitude : **le fichier `wrangler.jsonc` doit être sur la branche en ligne avant que tu crées le projet**, sinon la première construction échoue.
+
+### Créer le projet (toi, dans Cloudflare)
+
+4. **Workers & Pages**, **Créer**, onglet **Workers**, puis **Importer un dépôt** (« Depuis le dépôt Git », comme pour saitora). Choisir ton compte GitHub et le dépôt `StudioCAC` (déjà autorisé pour saitora).
+5. Remplir exactement :
+
+| Réglage | Valeur |
+|---|---|
+| Nom du projet | `<nom>` (exactement le même que dans `wrangler.jsonc`, sinon Cloudflare refuse) |
+| Branche de production | `claude/amazing-allen-r6m4us` (la branche en ligne, comme saitora) |
+| Commande de construction | `python3 ../../outils/publier.py --client <nom>` |
+| Commande de déploiement | `npx wrangler deploy` |
+| Dossier racine (« Root directory », parfois dans « Paramètres avancés ») | `clients/<nom>` |
+| Variables de construction | aucune |
+
+   Lancer. La construction dure une à deux minutes. Envoie une capture de la fin du journal (« Success » ou l'erreur).
+6. **Seulement si le site garde des données** (réservations) : **Stockage et bases de données**, **D1**, **Créer**, nom `<nom>`. Cloudflare affiche un identifiant (« Database ID ») : ce n'est pas un secret, tu peux le donner à Claude, qui le met dans `wrangler.jsonc`. On relie toujours la base par ce fichier, pas par les écrans du projet : à chaque publication, le fichier l'emporte sur ce qui a été réglé à la main. Les **secrets** (clés Stripe), eux, se rangent à la main : projet, **Paramètres**, **Variables et secrets**, **Ajouter**, type **Secret** (ils restent d'une publication à l'autre).
+
+### Régler le projet (toi, une fois créé)
+
+7. **Paramètres**, **Build**, **Build watch paths** (les dossiers surveillés), pour que le projet ne se reconstruise que quand son site change :
+   - Inclure : `clients/<nom>/*, polices/*, outils/publier.py, outils/hebergement/*`
+   - Exclure : `*.md` (une note modifiée ne relance rien)
+8. **Paramètres**, **Build**, **Branch control** : **décocher « Enable Preview Builds »**. Sinon chaque branche de travail de Claude lance une construction. L'offre gratuite ne fait qu'**une construction à la fois pour tout le compte** et 3 000 minutes par mois : avec dix clients, chaque minute compte.
+9. L'adresse provisoire s'affiche dans **Paramètres**, **Domaines et routes** : `https://<nom>.christcaneggiani.workers.dev`. Elle n'est pas indexée par les moteurs de recherche (`_headers`).
+
+### L'adresse de test `<nom>.saitora.fr`
+
+Possible seulement quand la zone saitora.fr est **active** chez Cloudflare (après le changement des serveurs de noms chez OVH).
+
+10. Dans le projet du client : **Paramètres**, **Domaines et routes**, **Ajouter**, **Domaine personnalisé**, taper `<nom>.saitora.fr`. Cloudflare crée tout seul la ligne DNS et le certificat HTTPS, en quelques minutes. (Ça échoue si une ligne `<nom>` existe déjà dans la zone saitora.fr : la supprimer d'abord.)
+11. C'est cette adresse qu'on donne au client pour valider sa maquette. Elle n'est pas indexée non plus.
+
+### Vérifier (Claude, avec tes captures)
+
+12. La page d'accueil et chaque page du site s'ouvrent, avec leurs polices et leurs photos, sur téléphone et sur ordinateur.
+13. Les fichiers internes sont introuvables : `/NOTES.md`, `/style.md`, `/style.json`, `/wrangler.jsonc` doivent afficher une page introuvable.
+14. Noter dans `clients/<nom>/NOTES.md` : nom du projet, adresse provisoire, adresse de test, base D1 oui ou non, date.
+
+*À savoir : tant que le projet saitora publie aussi le dossier `clients/`, le site reste visible en plus à l'ancienne adresse `saitora.fr/clients/<nom>/` (non indexée). On l'enlèvera quand tous les clients auront leur projet.*
+
+## Fiche : mise en ligne sur le domaine du client (liste à cocher)
+
+Le jour où la maquette est validée et où le site passe sur l'adresse du client (par exemple `lagrottenapoleon.fr`). Comme pour saitora.fr, Cloudflare va gérer toute la zone du domaine : le domaine reste chez son vendeur (OVH, Gandi, IONOS…), mais c'est Cloudflare qui dira « où est le site, où est la boîte mail ». **Le danger, c'est l'e-mail du client** : une ligne oubliée et il ne reçoit plus ses messages. On prend le temps.
+
+**La zone du client va dans ton compte Cloudflare** (comme son projet). Pour son vendeur de domaine, c'est **le client** qui se connecte, ou toi s'il t'a donné un accès délégué : jamais son mot de passe à Claude.
+
+### Avant
+
+- [ ] Le domaine est **au nom du client** (titulaire = lui ou sa société), pas au tien. Sinon, le faire corriger chez le vendeur d'abord.
+- [ ] Le site est validé par le client sur `<nom>.saitora.fr`.
+- [ ] **Capture de sa zone DNS chez son vendeur**, en entier (chez OVH : Noms de domaine, le domaine, onglet **Zone DNS** ; faire défiler jusqu'en bas, plusieurs captures s'il le faut).
+- [ ] Noter qui gère son e-mail (OVH, Google, Microsoft…) et l'adresse qu'il lit vraiment.
+
+### Ajouter la zone chez Cloudflare
+
+- [ ] Cloudflare, **Ajouter un domaine**, le domaine du client, offre **Free**. Cloudflare recopie la zone tout seul.
+- [ ] **Capture de la zone importée par Cloudflare.**
+- [ ] Claude compare les deux captures **ligne par ligne**. Chaque ligne e-mail doit être là, à l'identique :
+  - [ ] **MX**, toutes, **avec leurs priorités** (chez OVH par exemple : 1 mx0, 5 mx1, 50 mx2, 100 mx3 .mail.ovh.net) ;
+  - [ ] **SPF** : la ligne TXT qui commence par `v=spf1` (une seule) ;
+  - [ ] **DKIM** : les lignes qui contiennent `_domainkey` (TXT ou CNAME) ;
+  - [ ] **DMARC** : la ligne TXT `_dmarc` (s'il y en a une) ;
+  - [ ] **SRV `_autodiscover._tcp`** (configuration automatique des boîtes mail) et les éventuels `autoconfig` / `autodiscover` ;
+  - [ ] les autres lignes utiles (vérification Google, Microsoft…).
+- [ ] Ajouter à la main celles qui manquent.
+- [ ] **Tout ce qui touche l'e-mail en nuage gris** (« DNS uniquement »), jamais en orange : MX, les noms vers lesquels pointent les MX, `autodiscover`, `autoconfig`, `mail`, `imap`, `smtp`, `pop`, `webmail`.
+- [ ] Noter les **deux serveurs de noms** donnés par Cloudflare pour ce domaine.
+
+### Couper le DNSSEC chez le vendeur (s'il est actif)
+
+- [ ] Chez le vendeur, **désactiver le DNSSEC** (chez OVH : le domaine, onglet **Zone DNS** ou **Informations générales**, « DNSSEC », désactiver).
+- [ ] **Attendre que la clé DS ait disparu** (chez OVH, la ligne DS avec son « Key tag » n'apparaît plus ; Claude peut aussi vérifier avec `dig DS <domaine> +short`, qui ne doit plus rien répondre), **puis encore 2 heures**. Changer les serveurs de noms avant, c'est couper le site et l'e-mail jusqu'à 48 heures.
+
+### Changer les serveurs de noms
+
+- [ ] Chez le vendeur : le domaine, onglet **Serveurs DNS**, **Modifier**, remplacer ses serveurs par les deux de Cloudflare.
+- [ ] Attendre que Cloudflare affiche le domaine **Actif** (il envoie un e-mail ; de quelques minutes à 24 heures).
+
+### Tester l'e-mail dans les deux sens
+
+- [ ] Un e-mail **envoyé à** l'adresse du client (depuis une autre boîte) arrive.
+- [ ] Un e-mail **envoyé depuis** l'adresse du client arrive ailleurs, et pas dans les indésirables.
+- [ ] Si l'un des deux ne marche pas : revenir à la comparaison des lignes, avant toute autre chose.
+
+### Brancher le site
+
+- [ ] Dans le projet Cloudflare du client : **Paramètres**, **Domaines et routes**, **Ajouter**, **Domaine personnalisé** : le domaine (`exemple.fr`), puis `www.exemple.fr`. Cloudflare crée les lignes et les certificats. Si l'ancien site avait une ligne A ou CNAME sur ces noms, la supprimer d'abord (Cloudflare refuse sinon), **seulement au moment de brancher** : l'ancien site s'arrête à cet instant.
+- [ ] `https://exemple.fr` et `https://www.exemple.fr` ouvrent le nouveau site, avec le cadenas.
+- [ ] Enlever le bandeau « maquette à valider » et la balise `noindex` des pages (Claude), publier.
+- [ ] Les anciennes adresses importantes de l'ancien site (pages vues dans Google) renvoient vers les nouvelles (Claude, fichier `_redirects` dans `clients/<nom>/`).
+
+### Après
+
+- [ ] **Réactiver le DNSSEC chez Cloudflare** (le domaine, **DNS**, **Paramètres**, **DNSSEC**, activer), puis recopier chez le vendeur la ligne DS que Cloudflare donne (chez OVH : onglet DNSSEC). Attendre que Cloudflare le dise actif.
+- [ ] Retester l'e-mail dans les deux sens.
+- [ ] Déclarer le site dans Google Search Console (au nom du client).
+- [ ] Noter la date, le domaine et les serveurs de noms dans `clients/<nom>/NOTES.md`.
 
 ## Partie 2 : Stripe, le compte du client
 

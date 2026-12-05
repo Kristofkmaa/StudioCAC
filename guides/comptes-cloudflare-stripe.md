@@ -53,6 +53,8 @@ Dans cette fiche, `<nom>` est le nom du dossier du client (par exemple `la-grott
 
 ### Créer le projet (toi, dans Cloudflare)
 
+> **Plus simple, si le connecteur claude.ai « Cloudflare API MCP Server » (https://mcp.cloudflare.com/mcp) est branché dans la session** : Claude crée le projet lui-même, après ton accord, sans clics (fait ainsi pour La Grotte Napoléon le 5 décembre 2026). Méthode : créer le Worker (`PUT /accounts/{id}/workers/scripts/<nom>`, petit programme d'attente) ; lire les identifiants du dépôt et le jeton de construction du projet saitora (`GET /accounts/{id}/builds/workers/<tag de saitora>/triggers`) ; `POST /accounts/{id}/builds/triggers` avec le tag du nouveau Worker, ce dépôt, la branche `claude/amazing-allen-r6m4us`, le dossier racine `clients/<nom>`, les commandes du tableau ci-dessous, les dossiers surveillés de l'étape 7 et les aperçus coupés, avec le jeton « saitora build token » ; puis lancer la première construction sur cette branche. Les étapes 4 à 8 ne sont alors plus des clics à toi.
+
 4. **Workers & Pages**, **Créer**, onglet **Workers**, puis **Importer un dépôt** (« Depuis le dépôt Git », comme pour saitora). Choisir ton compte GitHub et le dépôt `StudioCAC` (déjà autorisé pour saitora).
 5. Remplir exactement :
 

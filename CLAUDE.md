@@ -22,6 +22,14 @@ Avant de construire un site, tirer sa composition pour qu'il ne ressemble pas au
 Les thèmes (genres) sont dans `commun/themes.json`, la seule base : le devis les montre au client avec un aperçu (`commun/themes.js`), `outils/themes.html` les présente, et le tirage y prend le genre. Nouveau thème : une entrée dans `commun/themes.json` et son dessin dans `commun/themes.js`.
 Sites clients : `clients/<nom>/index.html`, non indexés (`noindex`, `robots.txt`).
 
+## Une session par commande
+
+Décidé le 5 décembre 2026. Chaque commande (un site client, avec son application s'il en faut une) se fait dans **sa propre session**. Une **session maître** reçoit la demande de l'utilisateur et la place dans la bonne session.
+
+- **Session maître** : elle ne construit pas les sites clients. Pour une nouvelle commande, elle crée une session (`create_session`, titre « Commande : <nom> », sur ce dépôt, à partir de la branche de travail) et lui passe la demande complète de l'utilisateur, mot pour mot, avec les liens et fichiers reçus. Pour une commande déjà ouverte, elle transmet le message à sa session (`send_message`). Elle tient la liste « Commandes en cours » dans `ETAT.md` (nom, session, branche, état) et donne à l'utilisateur le lien de la session. Elle garde pour elle le site Saitora lui-même (accueil, tarifs, devis, outils).
+- **Session de commande** : elle suit le skill `nouveau-site`, travaille seulement dans `clients/<nom>/` (l'application éventuelle dans `clients/<nom>/app/`), écrit ses notes dans `clients/<nom>/NOTES.md` et **ne touche pas** à `ETAT.md`, à `accueil.html` ni aux fichiers de `commun/` (ils appartiennent à la session maître : deux sessions qui les modifient en même temps se marchent dessus). Elle publie comme d'habitude, donne ses liens, et prévient la session maître quand un état important change.
+- Si l'utilisateur écrit directement dans une session de commande, elle répond et travaille normalement.
+
 ## Le labo
 
 `labo/` : zone d'essais de design libre (GSAP, Three.js, shaders, React si besoin), hors sites clients. Un essai par dossier numéroté, listé dans `labo/index.html` ; règles dans `labo/LISEZMOI.md`.

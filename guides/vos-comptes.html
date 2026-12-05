@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Vos comptes, pas à pas · Saitora</title>
-<!-- Le guide remis au client quand son site doit enregistrer des réservations ou encaisser. Fait pour être imprimé (A4, 6 pages).
+<title>Votre caisse en ligne, pas à pas · Saitora</title>
+<!-- Le guide remis au client quand son site doit enregistrer des réservations ou encaisser. Fait pour être imprimé (A4, 5 pages). Règle du 5 décembre 2026 : Cloudflare est chez Saitora, le client ne crée que son compte Stripe.
      Le PDF à côté (vos-comptes.pdf) se refait avec : node outils/guide-pdf.js -->
 <style>
 @font-face{font-family:"Inter Tight";font-weight:400;src:url(../polices/inter-tight-400-normal-latin.woff2) format("woff2")}
@@ -34,7 +34,7 @@ a{color:inherit;text-decoration:underline;text-decoration-color:var(--trait);tex
 /* la couverture */
 .couv{background:var(--encre);color:#EDFFFE;justify-content:space-between}
 .couv .marque{color:#EDFFFE;font-size:11pt}.couv .marque svg{fill:#EDFFFE;width:7mm}.couv .marque circle{fill:#CBFFFC}
-.couv h1{font-size:58pt;font-weight:500;letter-spacing:-.045em;line-height:.95}
+.couv h1{font-size:52pt;font-weight:500;letter-spacing:-.045em;line-height:.95}
 .couv h1 .ct{display:block;font-family:"Inter Tight Contour","Inter Tight",sans-serif;letter-spacing:-.02em;color:transparent;-webkit-text-stroke:1.2pt #CBFFFC}
 .couv .sous{margin-top:8mm;max-width:125mm;font-size:14pt;line-height:1.45;color:#C9D6D2}
 .couv .bande{height:3mm;border-radius:2mm;background:linear-gradient(90deg,#CBFFFC,#EDFFFE 30%,#FAD1FF 75%,#E9BEF2)}
@@ -103,8 +103,8 @@ a{color:inherit;text-decoration:underline;text-decoration-color:var(--trait);tex
 <section class="page couv">
   <span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span>
   <div>
-    <h1>Vos comptes, <span class="ct">pas à pas.</span></h1>
-    <p class="sous">Le petit guide pour ouvrir les deux comptes dont votre site a besoin pour prendre des réservations et encaisser. Vingt minutes, et je suis à côté de vous.</p>
+    <h1>Votre caisse en ligne, <span class="ct">pas à pas.</span></h1>
+    <p class="sous">Le petit guide pour ouvrir le compte qui encaisse les paiements de votre site. Un quart d'heure, et je suis à côté de vous.</p>
   </div>
   <div>
     <dl>
@@ -118,21 +118,21 @@ a{color:inherit;text-decoration:underline;text-decoration-color:var(--trait);tex
 
 <section class="page">
   <p class="rep">Avant de commencer</p>
-  <h2>Deux comptes, <span class="ct">tous les deux à vous.</span></h2>
-  <p class="chapo">Votre nouveau site va faire plus qu'une vitrine : il va garder vos réservations et recevoir des paiements. Pour ça, il s'appuie sur deux services connus. Les deux comptes sont ouverts à votre nom.</p>
+  <h2>Un seul compte à créer, <span class="ct">et il est à vous.</span></h2>
+  <p class="chapo">Votre nouveau site va faire plus qu'une vitrine : il va recevoir des paiements. Je m'occupe de toute la technique. Il vous reste une seule chose à ouvrir, parce qu'elle ne peut être qu'à vous : la caisse.</p>
 
   <div class="deux">
-    <div class="carte menthe"><span class="num">COMPTE 1</span><h3>Cloudflare, la maison du site</h3><p>Il héberge votre site et garde vos réservations en sécurité. C'est lui qui fait que le site répond vite, jour et nuit.</p></div>
-    <div class="carte rose"><span class="num">COMPTE 2</span><h3>Stripe, la caisse</h3><p>Il encaisse les paiements par carte de vos clients et verse l'argent sur votre compte en banque.</p></div>
+    <div class="carte menthe"><span class="num">JE M'EN OCCUPE</span><h3>L'hébergement et la technique</h3><p>Le site, vos réservations, votre nom de domaine, les mises à jour : c'est compris dans votre abonnement. Vous n'avez rien à créer.</p></div>
+    <div class="carte rose"><span class="num">C'EST À VOUS</span><h3>Stripe, la caisse</h3><p>Ce service encaisse les paiements par carte de vos clients et verse l'argent sur votre compte en banque.</p></div>
   </div>
 
   <ul class="liste">
-    <li><span class="oui" aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>Tout est à votre nom</h3><p>Vous créez les comptes avec votre adresse e-mail. Vous en êtes le seul propriétaire.</p></div></li>
+    <li><span class="oui" aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>La caisse est à votre nom</h3><p>Vous créez le compte avec votre adresse e-mail. Vous en êtes le seul propriétaire.</p></div></li>
     <li><span aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>L'argent va directement chez vous</h3><p>De la carte de votre client à votre banque. Saitora ne touche jamais votre argent.</p></div></li>
     <li><span aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>Je suis seulement invité</h3><p>Vous m'ouvrez un accès pour installer et entretenir le site. Je n'ai jamais votre mot de passe.</p></div></li>
-    <li><span aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>Vous pouvez arrêter quand vous voulez</h3><p>Vous me retirez l'accès en deux clics et vous gardez tout : le site, les réservations, l'argent.</p></div></li>
+    <li><span aria-hidden="true" style="font-weight:600;color:var(--vert)">✓</span><div><h3>Vous pouvez arrêter quand vous voulez</h3><p>Vous me retirez l'accès en deux clics. Je vous remets votre site et vos réservations, et votre adresse internet reste la vôtre.</p></div></li>
   </ul>
-  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 2</span></div>
+  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Votre caisse en ligne, pas à pas · 2</span></div>
 </section>
 
 <section class="page">
@@ -141,41 +141,20 @@ a{color:inherit;text-decoration:underline;text-decoration-color:var(--trait);tex
   <p class="chapo">Rien de compliqué. Rassemblez ces éléments avant notre rendez-vous, et tout se fait en une fois.</p>
 
   <ul class="liste">
-    <li><span class="case"></span><div><h3>Une adresse e-mail que vous lisez vraiment</h3><p>Les deux services y envoient leurs messages importants. Évitez une adresse que vous n'ouvrez jamais.</p></div></li>
-    <li><span class="case"></span><div><h3>Votre téléphone portable</h3><p>Pour recevoir les codes de vérification et protéger vos comptes.</p></div></li>
+    <li><span class="case"></span><div><h3>Une adresse e-mail que vous lisez vraiment</h3><p>Stripe y envoie ses messages importants. Évitez une adresse que vous n'ouvrez jamais.</p></div></li>
+    <li><span class="case"></span><div><h3>Votre téléphone portable</h3><p>Pour recevoir les codes de vérification et protéger votre compte.</p></div></li>
     <li><span class="case"></span><div><h3>Votre pièce d'identité</h3><p>Carte d'identité ou passeport. Stripe est obligé de vérifier qui encaisse, comme une banque.</p></div></li>
     <li><span class="case"></span><div><h3>Le numéro SIRET et l'adresse de votre société</h3><p>Ils figurent sur votre extrait Kbis ou votre avis de situation INSEE.</p></div></li>
     <li><span class="case"></span><div><h3>Un RIB professionnel</h3><p>C'est sur ce compte que Stripe versera l'argent de vos ventes.</p></div></li>
-    <li><span class="case"></span><div><h3>Vingt minutes au calme</h3><p>Ensemble, sur place ou en visio. Vous tapez, je vous guide.</p></div></li>
+    <li><span class="case"></span><div><h3>Un quart d'heure au calme</h3><p>Ensemble, sur place ou en visio. Vous tapez, je vous guide.</p></div></li>
   </ul>
 
-  <div class="note pousse"><b>Vous avez déjà un compte Stripe ?</b> Parfait, on garde le vôtre. Il n'y a rien à recréer : il suffira de m'inviter dessus (page 5, étape 5).</div>
-  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 3</span></div>
+  <div class="note pousse"><b>Vous avez déjà un compte Stripe ?</b> Parfait, on garde le vôtre. Il n'y a rien à recréer : il suffira de m'inviter dessus (page 4, étape 5).</div>
+  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Votre caisse en ligne, pas à pas · 3</span></div>
 </section>
 
 <section class="page">
-  <p class="rep">Compte 1</p>
-  <h2>Cloudflare, <span class="ct">la maison du site.</span></h2>
-  <div class="faits">
-    <div><span>À quoi ça sert</span><b>Héberger le site et garder vos réservations</b></div>
-    <div><span>Ce que ça coûte</span><b>Rien : l'offre gratuite suffit à un commerce</b></div>
-    <div><span>Durée</span><b>Environ 8 minutes</b></div>
-  </div>
-
-  <ol class="pas">
-    <li><h3>Créez votre compte</h3><p>Allez sur <b>dash.cloudflare.com/sign-up</b>. Entrez votre adresse e-mail et choisissez un mot de passe que vous n'utilisez nulle part ailleurs.</p><p class="vu">Si on vous propose une offre, choisissez <b>Free</b> (gratuite). Aucune carte bancaire n'est demandée.</p></li>
-    <li><h3>Confirmez votre adresse e-mail</h3><p>Cloudflare vous envoie un message. Ouvrez-le et cliquez sur le lien. Regardez dans les indésirables s'il n'arrive pas.</p></li>
-    <li><h3>Protégez le compte avec votre téléphone</h3><p>Dans votre profil, activez la « vérification en deux étapes ». À chaque connexion, un code s'affichera sur votre téléphone : même avec votre mot de passe, personne d'autre ne peut entrer.</p></li>
-    <li><h3>Invitez Saitora</h3><p>Dans le menu, ouvrez <b>Manage Account</b>, puis <b>Members</b>, puis <b>Invite</b>. Entrez l'adresse ci-dessous et choisissez le rôle <b>Administrator</b>.</p><p class="vu">Adresse à inviter : <span class="ligne"></span></p></li>
-    <li><h3>C'est terminé pour vous</h3><p>Je reçois l'invitation et j'installe votre site. Vous n'avez plus rien à faire sur ce compte, sauf le garder.</p></li>
-  </ol>
-
-  <div class="note pousse">Le site de Cloudflare est en partie en anglais. Les mots à repérer sont écrits <b>en gras</b> dans ce guide, tels qu'ils apparaissent à l'écran. Si un bouton a changé de nom, je vous le montre.</div>
-  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 4</span></div>
-</section>
-
-<section class="page">
-  <p class="rep">Compte 2</p>
+  <p class="rep">Votre compte</p>
   <h2>Stripe, <span class="ct">la caisse.</span></h2>
   <div class="faits r">
     <div><span>À quoi ça sert</span><b>Encaisser par carte et vous verser l'argent</b></div>
@@ -186,13 +165,13 @@ a{color:inherit;text-decoration:underline;text-decoration-color:var(--trait);tex
   <ol class="pas">
     <li><h3>Créez votre compte</h3><p>Allez sur <b>dashboard.stripe.com/register</b>. Entrez votre adresse e-mail, votre nom et un mot de passe réservé à ce compte.</p></li>
     <li><h3>Dites à Stripe qui vous êtes</h3><p>Stripe demande votre identité, votre société (SIRET, adresse, activité) et votre RIB. C'est la loi, comme à l'ouverture d'un compte en banque. <b>Vous seul pouvez remplir cette partie.</b></p><p class="vu">Tant que ce n'est pas validé, on peut faire des essais, mais pas encaisser pour de vrai.</p></li>
-    <li><h3>Protégez le compte avec votre téléphone</h3><p>Activez la vérification en deux étapes, comme pour le premier compte.</p></li>
+    <li><h3>Protégez le compte avec votre téléphone</h3><p>Activez la « vérification en deux étapes ». À chaque connexion, un code s'affichera sur votre téléphone : même avec votre mot de passe, personne d'autre ne peut entrer.</p></li>
     <li><h3>Choisissez ce que verront vos clients</h3><p>Le nom qui apparaîtra sur leur relevé bancaire, et l'e-mail et le téléphone de votre commerce. Un nom clair évite les contestations.</p></li>
-    <li><h3>Invitez Saitora</h3><p>Dans les réglages, ouvrez <b>Team</b> (Équipe) et ajoutez un membre avec l'adresse et le rôle ci-dessous.</p><p class="vu">Adresse à inviter : <span class="ligne"></span><br>Rôle à choisir : <span class="ligne" style="margin-top:3mm"></span></p></li>
+    <li><h3>Invitez Saitora</h3><p>Dans les réglages, ouvrez <b>Team</b> (Équipe) et ajoutez un membre avec l'adresse et le rôle ci-dessous. Si un bouton a changé de nom, je vous le montre.</p><p class="vu">Adresse à inviter : <span class="ligne"></span><br>Rôle à choisir : <span class="ligne" style="margin-top:3mm"></span></p></li>
   </ol>
 
   <div class="note pousse"><b>La commission de Stripe.</b> Elle est prise sur chaque paiement, avant le versement : de l'ordre de 1,5&nbsp;% + 0,25&nbsp;€ pour une carte européenne classique, davantage pour une carte professionnelle ou étrangère. Le tarif exact du jour est sur <b>stripe.com/fr/pricing</b> ; on le regarde ensemble.</div>
-  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 5</span></div>
+  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Votre caisse en ligne, pas à pas · 4</span></div>
 </section>
 
 <section class="page">
@@ -203,12 +182,12 @@ a{color:inherit;text-decoration:underline;text-decoration-color:var(--trait);tex
     <div><h3 style="margin-bottom:2mm">Ce que je ne vous demanderai jamais</h3>
       <ul class="non"><li>Votre mot de passe</li><li>Un code reçu sur votre téléphone</li><li>Le numéro de votre carte bancaire</li></ul></div>
     <div><h3 style="margin-bottom:2mm">Ce qui vous protège</h3>
-      <ul class="oui"><li>Un mot de passe différent par compte</li><li>La vérification en deux étapes</li><li>Un doute sur un e-mail ? Appelez-moi avant de cliquer</li></ul></div>
+      <ul class="oui"><li>Un mot de passe réservé à ce compte</li><li>La vérification en deux étapes</li><li>Un doute sur un e-mail ? Appelez-moi avant de cliquer</li></ul></div>
   </div>
 
   <h3 style="margin-top:9mm">Ce qui se passe après</h3>
   <ol class="suite">
-    <li><b>1. J'installe</b>Je branche le site sur vos deux comptes.</li>
+    <li><b>1. J'installe</b>Je branche le site sur votre compte Stripe.</li>
     <li><b>2. On essaie</b>De fausses réservations, sans vrai argent.</li>
     <li><b>3. Un vrai paiement</b>Un petit montant, ensemble, puis remboursé.</li>
     <li><b>4. On ouvre</b>Seulement quand tout a marché devant vous.</li>
@@ -219,14 +198,14 @@ a{color:inherit;text-decoration:underline;text-decoration-color:var(--trait);tex
   <h3 style="margin-top:9mm">Votre fiche</h3>
   <p style="margin-top:1mm;font-size:10pt;color:var(--doux)">À remplir et à ranger avec vos papiers. N'écrivez jamais vos mots de passe ici.</p>
   <div class="fiche">
-    <div><span>E-mail du compte Cloudflare</span></div>
     <div><span>E-mail du compte Stripe</span></div>
-    <div><span>Comptes créés le</span></div>
+    <div><span>Compte créé le</span></div>
     <div><span>Saitora invité le</span></div>
+    <div><span>Premier paiement d'essai le</span></div>
   </div>
 
   <p class="pousse" style="font-size:12pt"><b>Une question ?</b> contact@saitora.fr · saitora.fr</p>
-  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Vos comptes, pas à pas · 6</span></div>
+  <div class="pied"><span class="marque"><svg viewBox="246 330 740 590" aria-hidden="true"><path d="M262 901L624 341L695 456L407 901Z M725 504L970 901L828 901L653 613Z"/><circle cx="620" cy="818" r="55"/></svg>SAITORA</span><span>Votre caisse en ligne, pas à pas · 5</span></div>
 </section>
 
 </body>

@@ -32,7 +32,7 @@ Décidé le 5 décembre 2026. Chaque commande (un site client, avec son applicat
 
 ## Site qui enregistre ou encaisse : les comptes du client
 
-Dès qu'un site doit garder des données (réservations) ou encaisser (Stripe), suivre `guides/comptes-cloudflare-stripe.md` : les comptes Cloudflare et Stripe sont au nom du client, l'utilisateur y est invité, et aucune clé ne passe par le dépôt ni par la conversation. Corriger le guide dès qu'un écran ou un tarif a changé.
+Dès qu'un site doit garder des données (réservations) ou encaisser (Stripe), suivre `guides/comptes-cloudflare-stripe.md` : **Cloudflare est chez Saitora** (un seul compte pour tous les clients, un projet et une base par client), **Stripe est toujours au nom du client**, qui y invite l'utilisateur ; aucune clé ne passe par le dépôt ni par la conversation. Le guide à remettre au client est `guides/vos-comptes.pdf`. Corriger le guide dès qu'un écran ou un tarif a changé.
 
 ## Le labo
 

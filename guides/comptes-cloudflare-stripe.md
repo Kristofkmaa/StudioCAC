@@ -66,7 +66,7 @@ Dans cette fiche, `<nom>` est le nom du dossier du client (par exemple `la-grott
 | Variables de construction | aucune |
 
    Lancer. La construction dure une à deux minutes. Envoie une capture de la fin du journal (« Success » ou l'erreur).
-6. **Seulement si le site garde des données** (réservations) : **Stockage et bases de données**, **D1**, **Créer**, nom `<nom>`. Cloudflare affiche un identifiant (« Database ID ») : ce n'est pas un secret, tu peux le donner à Claude, qui le met dans `wrangler.jsonc`. On relie toujours la base par ce fichier, pas par les écrans du projet : à chaque publication, le fichier l'emporte sur ce qui a été réglé à la main. Les **secrets** (clés Stripe), eux, se rangent à la main : projet, **Paramètres**, **Variables et secrets**, **Ajouter**, type **Secret** (ils restent d'une publication à l'autre).
+6. **Seulement si le site garde des données** (réservations) : **Stockage et bases de données**, **D1**, **Créer**, nom `<nom>`. Si le connecteur claude.ai « Cloudflare Developer Platform » est branché dans la session, **Claude peut créer la base lui-même, après ton accord** (le connecteur sait créer et lire les bases D1, pas créer un projet relié à GitHub ni ajouter un domaine : ça reste des clics à toi). Cloudflare affiche un identifiant (« Database ID ») : ce n'est pas un secret, tu peux le donner à Claude, qui le met dans `wrangler.jsonc`. On relie toujours la base par ce fichier, pas par les écrans du projet : à chaque publication, le fichier l'emporte sur ce qui a été réglé à la main. Les **secrets** (clés Stripe), eux, se rangent à la main : projet, **Paramètres**, **Variables et secrets**, **Ajouter**, type **Secret** (ils restent d'une publication à l'autre).
 
 ### Régler le projet (toi, une fois créé)
 
@@ -88,6 +88,13 @@ Possible seulement quand la zone saitora.fr est **active** chez Cloudflare (apr�
 12. La page d'accueil et chaque page du site s'ouvrent, avec leurs polices et leurs photos, sur téléphone et sur ordinateur.
 13. Les fichiers internes sont introuvables : `/NOTES.md`, `/style.md`, `/style.json`, `/wrangler.jsonc` doivent afficher une page introuvable.
 14. Noter dans `clients/<nom>/NOTES.md` : nom du projet, adresse provisoire, adresse de test, base D1 oui ou non, date.
+
+### Ce qui est propre à La Grotte Napoléon (premier client)
+
+- Projet `la-grotte-napoleon`, réglages déjà écrits : `clients/la-grotte-napoleon/wrangler.jsonc` (essayé le 5 décembre 2026 : 130 fichiers, aucun lien cassé, `reserver.html` et `gestion.html` présents, aucun fichier interne). Adresse de test prévue : `la-grotte-napoleon.saitora.fr` (ou plus court, `grotte.saitora.fr` : n'importe quel nom libre de la zone saitora.fr marche, le nom du projet ne change pas).
+- **Pas de base D1 pour l'instant** : la page Réserver et le calendrier du gérant (`gestion.html`) lisent et écrivent dans **WooCommerce Bookings de l'ancien WordPress** (`https://lagrottenapoleon.fr/wp-json/…`). Rien à créer dans Cloudflare pour ça.
+- À vérifier sur l'adresse de test : que les places s'affichent bien depuis la nouvelle adresse (le WordPress doit accepter les appels venant d'un autre site, comme il le fait aujourd'hui depuis saitora.fr).
+- **Piège pour la bascule sur `lagrottenapoleon.fr`** : le jour où le domaine pointe vers le nouveau site, l'ancien WordPress n'est plus à cette adresse, et le calendrier ne répond plus. Avant la bascule, il faut soit mettre le WordPress sur un sous-domaine (par exemple `reservations.lagrottenapoleon.fr`, une ligne DNS en nuage gris vers son hébergement actuel, et changer l'adresse dans `grotte.js` et `gestion.js`), soit avoir remplacé le calendrier (outil de réservation ou base D1). À décider avant de cocher la liste de mise en ligne.
 
 *À savoir : tant que le projet saitora publie aussi le dossier `clients/`, le site reste visible en plus à l'ancienne adresse `saitora.fr/clients/<nom>/` (non indexée). On l'enlèvera quand tous les clients auront leur projet.*
 

@@ -1,0 +1,17 @@
+{
+  "name": "La Grotte Napoléon · gérant",
+  "short_name": "Grotte",
+  "description": "Le calendrier du gérant : séances, places bloquées, réservations.",
+  "lang": "fr",
+  "start_url": "gerant.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#161411",
+  "theme_color": "#161411",
+  "icons": [
+    { "src": "images/appli-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "images/appli-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "images/appli-512-ronde.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -8,6 +8,13 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#161411">
 <link rel="icon" href="images/couronne.png">
+<!-- installable sur le téléphone comme une appli (écran d'accueil) : le manifeste et les icônes ne sont pas derrière la connexion -->
+<link rel="manifest" href="appli-gerant.webmanifest">
+<link rel="apple-touch-icon" href="images/appli-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Grotte">
 <style>
 /* Page du gérant : les séances, les places bloquées et les réservations, lues dans notre propre programme (/api/gestion/…).
    Aucun mot de passe ni clé ici : la connexion se fait devant la page, par Cloudflare Access.
@@ -154,6 +161,10 @@ input:focus{outline:0;border-color:var(--accent)}
 details{margin:18px 0 0}
 summary{cursor:pointer;color:var(--muted);min-height:44px;display:flex;align-items:center;font-size:.95rem}
 .pied{border-top:1px solid var(--line);padding:18px 0 calc(28px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;justify-content:space-between;color:var(--faint);font-size:.9rem}
+.installer{margin:0 0 calc(28px + env(safe-area-inset-bottom));padding-top:6px;border-top:1px solid var(--line);color:var(--muted);font-size:.95rem;max-width:62ch}
+.installer p{margin:0 0 10px}
+.installer b{color:var(--mist);font-weight:500}
+@media (display-mode:standalone){.installer{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -164,6 +175,12 @@ summary{cursor:pointer;color:var(--muted);min-height:44px;display:flex;align-ite
     <p>Calendrier du gérant</p>
   </header>
   <main id="app"><p class="charge">Ouverture du calendrier…</p></main>
+  <details class="installer" id="installer">
+    <summary>Mettre ce calendrier sur l’écran d’accueil du téléphone</summary>
+    <p><b>iPhone (Safari) :</b> touchez le bouton de partage (le carré avec une flèche vers le haut), puis «&nbsp;Sur l’écran d’accueil&nbsp;».</p>
+    <p><b>Android (Chrome) :</b> touchez les trois points en haut à droite, puis «&nbsp;Ajouter à l’écran d’accueil&nbsp;» ou «&nbsp;Installer l’application&nbsp;».</p>
+    <p>Une icône «&nbsp;Grotte&nbsp;» apparaît : elle ouvre directement ce calendrier, en plein écran.</p>
+  </details>
 </div>
 <script src="gerant.js?v=20261205a"></script>
 </body>

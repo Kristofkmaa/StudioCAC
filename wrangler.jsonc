@@ -1,0 +1,10 @@
+// Réglages de Cloudflare pour saitora.fr (lus par « npx wrangler deploy » après la construction).
+// Le site est fait de fichiers seulement : Cloudflare sert le dossier _site/, préparé par outils/publier.py.
+{
+  "name": "saitora",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./_site",
+    "not_found_handling": "404-page"
+  }
+}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Essai d'animations, Saitora</title>
+<link rel="stylesheet" href="../polices/jost-cormorant-garamond-young-serif-caveat-archivo-narrow-d19907.css">
+<link rel="stylesheet" href="../polices/banque.css">
+<style>
+/* La page d'essai de l'outil de charte (charte.html, étape « Le mouvement ») : elle rejoue un pack de la banque
+   (mouvements.html) en ne gardant que quelques sections, aux couleurs et dans la police du client.
+   Adresse : essai.html#p=<pack>&s=<sections séparées par des virgules>&c1=<principale>&c2=<fond>&c3=<boutons>&f=<police>&corps=1
+   Rien n'est modifié dans la banque : on la lit, on masque le reste, on remplace ses variables de couleur. */
+html{background:#111}
+#attente{position:fixed;inset:0;display:grid;place-items:center;font:16px system-ui,sans-serif;color:#bbb;background:#111;z-index:10}
+</style>
+</head>
+<body>
+<p id="attente">Chargement de l'essai…</p>
+<script>
+(async function () {
+  var P = new URLSearchParams(location.hash.slice(1)), pack = P.get("p") || "bases", keep = (P.get("s") || "").split(",").filter(Boolean);
+  var hex = function (k, d) { var v = P.get(k) || ""; return /^[0-9a-fA-F]{6}$/.test(v) ? "#" + v : d; };
+  var c1 = hex("c1", ""), c2 = hex("c2", ""), c3 = hex("c3", ""), font = (P.get("f") || "").replace(/[^A-Za-z0-9 ]/g, "");
+  var rgb = function (h) { return [1, 3, 5].map(function (i) { return parseInt(h.slice(i, i + 2), 16); }); };
+  var mix = function (a, b, t) { var x = rgb(a), y = rgb(b); return "#" + x.map(function (v, i) { return Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0"); }).join(""); };
+  var lum = function (h) { var v = rgb(h).map(function (c) { c /= 255; return c <= .03928 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+  var txt;
+  try { txt = await (await fetch("mouvements.html")).text(); } catch (e) { document.getElementById("attente").textContent = "L'essai n'a pas pu se charger. Réessayez dans un instant."; return; }
+  var doc = new DOMParser().parseFromString(txt, "text/html"), tpl = doc.querySelector('template[data-pack="' + pack.replace(/[^\w-]/g, "") + '"]');
+  if (!tpl) { document.getElementById("attente").textContent = "Cet essai n'existe pas."; return; }
+  var frag = document.importNode(tpl.content, true);
+  // on ne garde que les sections demandées (les autres restent dans la page, masquées : leur script ne casse pas)
+  if (keep.length) [].forEach.call(frag.querySelectorAll("section[id]"), function (s) {
+    var top = !s.parentNode.closest || !s.parentNode.closest("section");
+    if (top && keep.indexOf(s.id) < 0) s.style.setProperty("display", "none", "important");
+  });
+  // les couleurs et la police du client à la place de celles du pack
+  if (c1 && c2 && c3) {
+    var sombre = lum(c1) < lum(c2) ? c1 : c2, clair = sombre === c1 ? c2 : c1, f = font ? '"' + font + '",' : "", corps = P.get("corps") === "1";
+    var V = {
+      bases: { bg: sombre, ink: clair, mute: mix(clair, sombre, .45), line: mix(sombre, clair, .16), acc: c3, acc2: mix(c3, clair, .55), card: mix(sombre, clair, .06) },
+      bases2: { bg: sombre, ink: clair, mute: mix(clair, sombre, .45), line: mix(sombre, clair, .16), acc: c3, card: mix(sombre, clair, .06) },
+      premium: { chalk: mix(clair, sombre, .06), paper: clair, ink: sombre, ink2: mix(sombre, clair, .08), mute: mix(sombre, clair, .45), cobalt: c3, coral: mix(c3, clair, .4), mint: mix(c3, clair, .7) },
+      restaurant: { bg: clair, ink: sombre, mute: mix(sombre, clair, .45), acc: c3, olive: mix(c3, sombre, .45), coal: mix(sombre, "#000000", .35) }
+    }[pack] || {};
+    var css = ":root{" + Object.keys(V).map(function (k) { return "--" + k + ":" + V[k] + "!important"; }).join(";");
+    if (font) css += ";--serif:" + f + "Georgia,serif!important;--display:" + f + "Georgia,serif!important" + (corps ? ";--font:" + f + "system-ui,sans-serif!important" : "");
+    var st = document.createElement("style"); st.textContent = css + "}"; frag.appendChild(st);
+  }
+  // les scripts lus par DOMParser ne s'exécutent pas : on les recrée
+  [].forEach.call(frag.querySelectorAll("script"), function (s) { var n = document.createElement("script"); n.textContent = s.textContent; s.replaceWith(n); });
+  document.getElementById("attente").remove();
+  document.documentElement.style.background = "";
+  document.body.appendChild(frag);
+})();
+</script>
+</body>
+</html>

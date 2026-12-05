@@ -312,8 +312,8 @@ function charte() {
 }
 // lien qui rouvre la charte, prête à télécharger en PDF
 const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-const charteLink = c => c ? `https://saitora.fr/charte.html?voir=${b64(c)}#etape-6` : "";
-const charteText = c => c ? [`logo ${c.logo || "à préciser"}`, `couleurs ${c.principale}, ${c.fond}, ${c.boutons}`, `titres ${c.titres}`, c.ambiance && `ambiance ${c.ambiance}`, c.deja && `déjà : ${c.deja}`, c.reseaux && `en ligne : ${c.reseaux}`].filter(Boolean).join(" ; ") : "";
+const charteLink = c => c ? `https://saitora.fr/charte.html?voir=${b64(c)}#etape-7` : "";
+const charteText = c => c ? [`logo ${c.logo || "à préciser"}`, `couleurs ${c.principale}, ${c.fond}, ${c.boutons}`, `titres ${c.titres}`, c.mouvement && `mouvement ${c.mouvement.toLowerCase()}`, c.ambiance && `ambiance ${c.ambiance}`, c.deja && `déjà : ${c.deja}`, c.reseaux && `en ligne : ${c.reseaux}`].filter(Boolean).join(" ; ") : "";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
@@ -408,7 +408,7 @@ function refresh() {
 function renderCharte(c) {
   $("charteBox").innerHTML = c ? `<p class="joined">Votre charte est jointe à la demande</p>
       <div class="sw" aria-hidden="true">${[c.principale, c.fond, c.boutons].map(h => `<i style="background:${esc(h)}"></i>`).join("")}</div>
-      <dl>${c.nom ? `<dt>Commerce</dt><dd>${esc(c.nom)}</dd>` : ""}<dt>Logo</dt><dd>${esc(c.logo || "à préciser")}</dd><dt>Titres</dt><dd>${esc(c.titres)}</dd>${c.ambiance ? `<dt>Ambiance</dt><dd>${esc(c.ambiance)}</dd>` : ""}</dl>
+      <dl>${c.nom ? `<dt>Commerce</dt><dd>${esc(c.nom)}</dd>` : ""}<dt>Logo</dt><dd>${esc(c.logo || "à préciser")}</dd><dt>Titres</dt><dd>${esc(c.titres)}</dd>${c.mouvement ? `<dt>Mouvement</dt><dd>${esc(c.mouvement)}</dd>` : ""}${c.ambiance ? `<dt>Ambiance</dt><dd>${esc(c.ambiance)}</dd>` : ""}</dl>
       <a class="edit" href="charte.html?devis#etape-1">Modifier ma charte</a>`
     : `<div class="cta"><a class="btn primary" href="charte.html?devis">Créer ma charte graphique</a><span>Six petites étapes, avec un aperçu en direct.</span></div>
       <p class="note">Vous avez déjà un logo et des couleurs ? L'outil vous permet de les présenter. Vous n'en avez pas ? Il vous aide à les trouver. Vos réponses ici sont gardées, vous reviendrez au même endroit.</p>`;

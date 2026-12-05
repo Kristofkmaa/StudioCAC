@@ -7,20 +7,21 @@
 <style>html.sc-pending,html.sc-pending body{background:#012624}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Créez votre charte graphique, Saitora</title>
-<meta name="description" content="Créez la charte graphique de votre commerce en six étapes guidées : personnalité, couleurs, typographie, logo, règles d'usage. Aperçu en direct, fiche PDF.">
+<meta name="description" content="Créez la charte graphique de votre commerce en sept étapes guidées : personnalité, couleurs, typographie, logo, règles d'usage. Aperçu en direct, fiche PDF.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="Saitora">
 <meta property="og:title" content="Créez votre charte graphique, Saitora">
-<meta property="og:description" content="Six étapes guidées pour créer l'identité de votre commerce : couleurs, typographie, logo et règles d'usage.">
+<meta property="og:description" content="Sept étapes guidées pour créer l'identité de votre commerce : couleurs, typographie, logo et règles d'usage.">
 <meta property="og:image" content="https://saitora.fr/images/partage.jpg?v=2">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#012624">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="polices/jost-cormorant-garamond-young-serif-caveat-archivo-narrow-d19907.css">
+<link rel="stylesheet" href="polices/banque.css">
 <link rel="stylesheet" href="commun/abysse.css?v=7">
 <style>
-/* Créer sa charte graphique. Un tutoriel court, puis six étapes : chacune explique ce qu'on choisit et pourquoi.
+/* Créer sa charte graphique. Un tutoriel court, puis sept étapes : chacune explique ce qu'on choisit et pourquoi.
    À droite, l'aperçu du site suit chaque réglage ; à la fin, la charte complète (règles, applications, fiche PDF).
    Le logo du client n'est jamais envoyé : il est lu sur l'appareil (couleurs) ou dessiné sur place. */
 html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -151,7 +152,7 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
 .mock .url{margin-left:10px;flex:1;max-width:280px;font:12px var(--font);color:var(--muted);background:var(--bg);border-radius:999px;padding:4px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mock .top{display:flex;align-items:center;gap:18px;padding:12px 22px;border-bottom:1px solid color-mix(in srgb,var(--c1) 12%,transparent)}
 .mock .logo{display:flex;align-items:center;gap:10px;margin-right:auto;font:600 17px/1.1 var(--tf),var(--font);color:var(--c1);min-width:0}
-.mock .logo img{height:32px;width:auto;max-width:170px;object-fit:contain}
+.mock .logo img{height:32px;width:auto;max-width:170px;object-fit:contain;filter:none}
 .mock .nav{display:flex;gap:16px;font:13px var(--font);opacity:.75}
 .mock .mini{flex:none;font:600 12.5px var(--font);padding:7px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c1) 35%,transparent)}
 .mock .hero{display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:center;padding:30px 22px 28px}
@@ -219,9 +220,9 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
 /* un écran par étape */
 .step,.done,.work{display:none}
 .step.on{display:block}
-body[data-step="0"] .intro,body[data-step="6"] .done{display:block}
+body[data-step="0"] .intro,body[data-step="7"] .done{display:block}
 body:not([data-step="0"]) .intro{display:none}
-body[data-step="1"] .work,body[data-step="2"] .work,body[data-step="3"] .work,body[data-step="4"] .work,body[data-step="5"] .work{display:grid}
+body[data-step="1"] .work,body[data-step="2"] .work,body[data-step="3"] .work,body[data-step="4"] .work,body[data-step="5"] .work,body[data-step="6"] .work{display:grid}
 .steps-list{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:28px;counter-reset:l;color:var(--muted);font-size:15px}
 .steps-list li{counter-increment:l;display:flex;align-items:center;gap:8px}
 .steps-list li::before{content:counter(l);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1px solid var(--line-hi);font-size:13px;color:var(--ink)}
@@ -373,6 +374,56 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
   .spec{grid-template-columns:1fr 1fr}
 }
 
+/* le mouvement : trois ambiances qui bougent sous les yeux, et des essais */
+#work{--mvd:12px;--mvt:.6s;--mvs:.07s}
+#work[data-mv="pose"]{--mvd:0px;--mvt:.2s;--mvs:0s}
+#work[data-mv="vivant"]{--mvd:28px;--mvt:.85s;--mvs:.12s}
+@keyframes mvin{from{opacity:0;transform:translateY(var(--mvd))}}
+@keyframes mvwipe{from{clip-path:inset(0 100% 0 0);transform:scale(1.08)}to{clip-path:inset(0);transform:none}}
+.mock.go :is(.top,.eye,h3,p,.btns,.vis,.band span,.foot),.tries.go :is(.t-cards i,.t-img span){animation:mvin var(--mvt) cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--n,0)*var(--mvs))}
+#work[data-mv="vivant"] :is(.mock.go .vis,.tries.go .t-img span){animation-name:mvwipe}
+.mock .eye{--n:1}.mock h3{--n:2}.mock p,.mock .vis{--n:3}.mock .btns{--n:4}.mock .band span{--n:5}.mock .band span:nth-child(2){--n:6}.mock .band span:nth-child(3){--n:7}.mock .foot{--n:8}
+.t-cards i:nth-child(2){--n:1}.t-cards i:nth-child(3){--n:2}
+.mvs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.mv{display:grid;align-content:start;gap:8px;min-width:0;padding:8px 8px 14px;border:1px solid var(--line-hi);border-radius:6px;background:var(--bg);color:var(--ink);font:15px var(--font);text-align:left;cursor:pointer}
+.mv[aria-pressed="true"]{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+.mv b{font-weight:500;font-size:1.1rem;padding-inline:4px}
+.mv small{font-size:14px;line-height:1.4;color:var(--muted);padding-inline:4px}
+.mv .who{font-size:13px;color:var(--faint)}
+.sc{position:relative;display:flex;flex-direction:column;justify-content:center;gap:7%;aspect-ratio:16/10;padding:11%;border-radius:4px;background:var(--c2,#fff);border:1px solid var(--line);overflow:hidden}
+.sc i{display:block;border-radius:2px;background:var(--c1,#222);animation:mvl 4.4s cubic-bezier(.2,.7,.2,1) infinite both;animation-delay:calc(var(--n,0)*var(--s,0s))}
+.sc .t{height:12%;width:46%}
+.sc .l{height:5%;width:52%;opacity:.35;--n:1}
+.sc .l.s{width:38%;--n:2}
+.sc .k{height:15%;width:26%;margin-top:3%;background:var(--c3,#c33);--n:3}
+.sc .p{position:absolute;right:10%;top:17%;width:25%;height:66%;border-radius:3px;--n:2}
+.mv[data-v="pose"] .sc i{animation-name:mvl0}
+.mv[data-v="fluide"] .sc{--d:9px;--s:.09s}
+.mv[data-v="vivant"] .sc{--d:20px;--s:.16s}
+.mv[data-v="vivant"] .sc .p{animation-name:mvlw}
+@keyframes mvl0{0%,9%{opacity:0}11%,90%{opacity:var(--o,1)}100%{opacity:0}}
+@keyframes mvl{0%,9%{opacity:0;transform:translateY(var(--d,0))}28%,90%{opacity:var(--o,1);transform:none}100%{opacity:0}}
+@keyframes mvlw{0%,9%{clip-path:inset(0 0 100% 0);transform:scale(1.12)}34%,90%{clip-path:inset(0);transform:none;opacity:1}100%{clip-path:inset(0);opacity:0}}
+.sc .l{--o:.35}
+.tries{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tr{display:grid;place-items:center;aspect-ratio:16/10;padding:10%;border-radius:6px;background:var(--c2,#fff);border:1px solid var(--line);overflow:hidden}
+.t-btn .b{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--font);padding:10px 16px;border-radius:4px;background:var(--c3,#c33);color:var(--on-c3,#fff);cursor:pointer;transition:transform var(--bt,.25s) cubic-bezier(.2,.8,.2,1),box-shadow var(--bt,.25s),filter var(--bt,.25s)}
+.t-btn .b i{font-style:normal;transition:transform var(--bt,.25s) cubic-bezier(.2,.8,.2,1)}
+#work[data-mv="pose"] .t-btn{--bt:0s}
+#work[data-mv="vivant"] .t-btn{--bt:.35s}
+.t-btn .b.on{filter:brightness(.9)}
+#work[data-mv="fluide"] .t-btn .b.on{filter:none;transform:translateY(-2px);box-shadow:0 8px 16px -8px rgba(0,0,0,.45)}
+#work[data-mv="vivant"] .t-btn .b.on{filter:none;transform:translateY(-3px) scale(1.04);box-shadow:0 12px 22px -10px rgba(0,0,0,.5)}
+#work[data-mv="vivant"] .t-btn .b.on i{transform:translateX(5px)}
+.t-cards{grid-template-columns:repeat(3,1fr);grid-template-rows:1fr;gap:7%;place-items:stretch}
+.t-cards i{display:block;height:100%;border-radius:4px;border-top:3px solid var(--c3,#c33);background:color-mix(in srgb,var(--c1,#222) 13%,var(--c2,#fff))}
+.t-img{padding:0}
+.t-img span{display:block;width:100%;height:100%;background:linear-gradient(135deg,var(--c1,#222),color-mix(in srgb,var(--c1,#222) 55%,var(--c3,#c33)))}
+.tries figcaption b{margin-bottom:2px}
+#fcat{margin-top:16px}
+.fcount{font-size:14px;color:var(--faint);margin-top:10px}
+@media (prefers-reduced-motion:reduce){.sc i,.mock.go *,.tries.go *{animation:none!important}}
+
 /* des choix qui se voient : chaque option montre son résultat */
 .choice.pic{display:inline-flex;align-items:center;gap:8px}
 .choice.pic canvas{width:20px;height:20px}
@@ -415,7 +466,7 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
 .try{grid-template-columns:minmax(0,1fr)}
 .try>canvas{display:block;width:100%;height:auto}
 .try .lbl{font-size:14px;color:var(--muted)}
-.side.logo>.lbl,.side.logo .mock,.side.logo .swatches{display:none}
+.side.avec-logo>.lbl,.side.avec-logo .mock,.side.avec-logo .swatches{display:none}
 .side .try>canvas,.side .tests{max-width:none}
 
 @media (max-width:900px){
@@ -430,19 +481,18 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
 }
 @media (max-width:520px){.ideas{grid-template-columns:1fr 1fr}.idea:nth-child(9){display:none}.palette,.versions{grid-template-columns:1fr}.sizes li{grid-template-columns:110px 1fr}.fonts{grid-template-columns:1fr}.mock .nav{display:none}.slider{grid-template-columns:1fr 1fr;row-gap:2px}.slider span:first-child{text-align:left}.slider span:last-child{text-align:right}.slider input{grid-column:1/-1;grid-row:2;width:100%}.gen{grid-template-columns:1fr}}
 @media (max-width:900px){
-  /* sur téléphone, l'aperçu reste sous les yeux pendant qu'on choisit */
-  body[data-step="2"] .side,body[data-step="3"] .side,body[data-step="4"] .side{order:-1;position:sticky;top:68px;z-index:4;background:var(--bg);padding-block:8px;margin-bottom:-8px}
-  body[data-step="2"] .side>:not(.mock),body[data-step="3"] .side>:not(.mock),body[data-step="4"] .side>:not(.mock){display:none}
-  body[data-step="2"] .mock,body[data-step="3"] .mock,body[data-step="4"] .mock{box-shadow:none}
-  body[data-step="2"] .mock :is(.chrome,.band,.foot,.eye,.vis,.ghost,.mini,p),body[data-step="3"] .mock :is(.chrome,.band,.foot,.eye,.vis,.ghost,.mini,p),body[data-step="4"] .mock :is(.chrome,.band,.foot,.eye,.vis,.ghost,.mini,p){display:none}
-  body[data-step="2"] .mock .top,body[data-step="3"] .mock .top,body[data-step="4"] .mock .top{padding:7px 14px}
-  body[data-step="2"] .mock .logo img,body[data-step="3"] .mock .logo img,body[data-step="4"] .mock .logo img{height:22px}
-  body[data-step="2"] .mock .hero,body[data-step="3"] .mock .hero,body[data-step="4"] .mock .hero{padding:10px 14px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-  body[data-step="2"] .mock h3,body[data-step="3"] .mock h3,body[data-step="4"] .mock h3{font-size:1.3rem}
-  body[data-step="2"] .mock .cta,body[data-step="3"] .mock .cta,body[data-step="4"] .mock .cta{margin-top:0;padding:8px 12px;flex:none}
-  :is(body[data-step="2"],body[data-step="3"],body[data-step="4"]) .mock .tx{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
-  :is(body[data-step="2"],body[data-step="3"],body[data-step="4"]) .mock .btns{margin-top:0;flex:none}
-  :is(body[data-step="2"],body[data-step="3"],body[data-step="4"]) .mock .hero{grid-template-columns:1fr}
+  /* sur téléphone, l'aperçu reste sous les yeux pendant qu'on choisit (étapes 2 à 5) */
+  body.mini .side{order:-1;position:sticky;top:68px;z-index:4;background:var(--bg);padding-block:8px;margin-bottom:-8px}
+  body.mini .side>:not(.mock){display:none}
+  body.mini .mock{box-shadow:none}
+  body.mini .mock :is(.chrome,.band,.foot,.eye,.vis,.ghost,.mini,p){display:none}
+  body.mini .mock .top{padding:7px 14px}
+  body.mini .mock .logo img{height:22px}
+  body.mini .mock .hero{padding:10px 14px 12px;grid-template-columns:1fr}
+  body.mini .mock h3{font-size:1.2rem}
+  body.mini .mock .tx{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+  body.mini .mock .btns{margin-top:0;flex:none}
+  body.mini .mock .cta{padding:8px 12px}
   #tryHome{position:sticky;top:68px;z-index:4;background:var(--bg);padding-block:8px;margin-block:-8px}
   #tryHome .lbl,#tryHome figcaption{display:none}
   #tryHome .t-small,#tryHome .t-dark{height:44px}
@@ -451,6 +501,13 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
   #tryHome .try>canvas,#tryHome .tests{max-width:none}
 }
 @media (max-width:520px){
+  .mvs{grid-template-columns:1fr}
+  .mv{grid-template-columns:118px 1fr;column-gap:10px;padding:8px}
+  .mv .sc{grid-row:1/4}
+  .mv b,.mv small{padding-inline:0}
+  .tries{grid-template-columns:1fr}
+  .tries figure{display:grid;grid-template-columns:118px 1fr;gap:12px;align-items:center}
+  .tries figcaption{margin-top:0}
   .mock .mini{display:none}
   .mock .hero{grid-template-columns:1fr .5fr;gap:14px;padding:22px 16px}
   .mock .band{padding:0 16px 18px;gap:8px}
@@ -466,6 +523,7 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
   .choice.v{font-size:12.5px;padding:5px 4px 7px}
   .wiz .count{display:none}
 }
+@media (hover:hover) and (pointer:fine){.mv:hover{border-color:var(--ink)}}
 @media (pointer:coarse){.shade{width:36px;height:36px}.hue{width:38px;height:38px}}
 @media (hover:hover) and (pointer:fine){.pal:hover,.shade:hover{border-color:var(--ink)}}
 @media (hover:hover) and (pointer:fine){.btn:hover{border-color:var(--ink)}.btn.primary:hover{background:var(--accent-hover)}.back:hover{color:var(--ink)}.choice:hover,.preset:hover,.font:hover,.route a:hover,.toc button:hover{border-color:var(--ink)}}
@@ -493,14 +551,14 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
 <main>
   <section class="intro page" data-panel="0" aria-labelledby="t-charte">
     <h1 id="t-charte">Créez la charte graphique de votre commerce<span class="dot" aria-hidden="true"></span></h1>
-    <p class="lead">Pas besoin d'être graphiste : six étapes, une explication à chaque fois, et votre site qui se dessine au fur et à mesure. Vous avez déjà un logo et des couleurs ? Renseignez-les, on part de là. C'est gratuit et sans inscription.</p>
+    <p class="lead">Pas besoin d'être graphiste : sept étapes, une explication à chaque fois, et votre site qui se dessine au fur et à mesure. Vous avez déjà un logo et des couleurs ? Renseignez-les, on part de là. C'est gratuit et sans inscription.</p>
     <dl class="what">
       <div><dt>Une charte graphique, c'est quoi ?</dt><dd>Les quelques règles qui font qu'on reconnaît votre commerce : votre logo, vos couleurs, vos lettres, et la façon de les utiliser.</dd></div>
       <div><dt>À quoi ça sert ?</dt><dd>À ce que votre site, votre enseigne, vos cartes de visite et vos publications se ressemblent. Un client qui vous voit deux fois vous reconnaît.</dd></div>
       <div><dt>Combien de temps ?</dt><dd>Une dizaine de minutes. Tout est gardé sur votre appareil : vous pouvez revenir plus tard, rien n'est perdu.</dd></div>
     </dl>
-    <ol class="steps-list" aria-label="Les six étapes">
-      <li>Votre commerce</li><li>Sa personnalité</li><li>Les couleurs</li><li>Les lettres</li><li>Le logo</li><li>Votre charte</li>
+    <ol class="steps-list" aria-label="Les sept étapes">
+      <li>Votre commerce</li><li>Sa personnalité</li><li>Les couleurs</li><li>Les lettres</li><li>Le mouvement</li><li>Le logo</li><li>Votre charte</li>
     </ol>
     <div class="start"><button class="btn primary" type="button" data-go="1">Commencer</button><button class="btn" type="button" id="resume" hidden>Reprendre où j'en étais</button><a class="btn" href="charte.html?exemple">Voir un exemple complet</a></div>
   </section>
@@ -509,14 +567,14 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
   <nav class="stepper page" id="stepper" aria-label="Étapes" hidden>
     <div class="bar-prog" aria-hidden="true"><span id="prog"></span></div>
     <ol class="route">
-      <li><button type="button" data-go="1">Votre commerce</button></li><li><button type="button" data-go="2">Sa personnalité</button></li><li><button type="button" data-go="3">Les couleurs</button></li><li><button type="button" data-go="4">Les lettres</button></li><li><button type="button" data-go="5">Le logo</button></li><li><button type="button" data-go="6">Votre charte</button></li>
+      <li><button type="button" data-go="1">Votre commerce</button></li><li><button type="button" data-go="2">Sa personnalité</button></li><li><button type="button" data-go="3">Les couleurs</button></li><li><button type="button" data-go="4">Les lettres</button></li><li><button type="button" data-go="5">Le mouvement</button></li><li><button type="button" data-go="6">Le logo</button></li><li><button type="button" data-go="7">Votre charte</button></li>
     </ol>
   </nav>
 
   <div class="work page" id="work">
     <form class="form" id="form" novalidate>
       <section class="step" data-panel="1" id="e1" aria-labelledby="t1">
-        <p class="n">Étape 1 sur 6</p>
+        <p class="n">Étape 1 sur 7</p>
         <h2 id="t1">Votre commerce</h2>
         <p class="tip">Le nom tel que vos clients le disent. La phrase, c'est ce qu'on doit comprendre en trois secondes : ce que vous faites, et ce qui vous rend différent.</p>
         <label class="field">Nom du commerce<input type="text" id="name" autocomplete="organization" placeholder="Par exemple : Boulangerie Martin"></label>
@@ -528,7 +586,7 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
       </section>
 
       <section class="step" data-panel="2" id="e2" aria-labelledby="t2">
-        <p class="n">Étape 2 sur 6</p>
+        <p class="n">Étape 2 sur 7</p>
         <h2 id="t2">Sa personnalité</h2>
         <p class="tip">Pensez à ce que vos clients doivent ressentir en poussant la porte. Placez chaque curseur, puis demandez une proposition : couleurs et lettres sont choisies pour aller ensemble. <b>Vous pourrez tout modifier ensuite.</b></p>
         <div class="sliders">
@@ -541,7 +599,7 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
       </section>
 
       <section class="step" data-panel="3" id="e3" aria-labelledby="t3">
-        <p class="n">Étape 3 sur 6</p>
+        <p class="n">Étape 3 sur 7</p>
         <h2 id="t3">Les couleurs</h2>
         <p class="tip"><b>Trois couleurs suffisent.</b> Une couleur principale pour les titres et le texte, une couleur de fond, et une couleur vive réservée aux boutons, pour qu'on sache tout de suite où cliquer. Vous avez déjà des couleurs (enseigne, devanture, cartes) ? Reprenez-les.</p>
         <div class="roles" id="roles">
@@ -569,15 +627,32 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
       </section>
 
       <section class="step" data-panel="4" id="e4" aria-labelledby="t4">
-        <p class="n">Étape 4 sur 6</p>
+        <p class="n">Étape 4 sur 7</p>
         <h2 id="t4">Les lettres</h2>
-        <p class="tip"><b>Deux polices au maximum :</b> une avec du caractère pour les titres, une très lisible pour le texte (ici, la même pour tous : simple et claire sur téléphone). Voici votre nom dans chaque style : choisissez celui qui vous ressemble.</p>
-        <div class="fonts" id="fonts" role="group" aria-label="Style des titres"></div>
+        <p class="tip"><b>Deux polices au maximum :</b> une avec du caractère pour les titres, une très lisible pour le texte (ici, la même pour tous : simple et claire sur téléphone). Choisissez d'abord un style, puis la police : votre nom est écrit avec chacune.</p>
+        <div class="choices" id="fcat" role="group" aria-label="Style de lettres"></div>
+        <div class="fonts" id="fonts" role="group" aria-label="Police des titres"></div>
+        <p class="fcount" id="fcount"></p>
       </section>
 
       <section class="step" data-panel="5" id="e5" aria-labelledby="t5">
-        <p class="n">Étape 5 sur 6</p>
-        <h2 id="t5">Le logo</h2>
+        <p class="n">Étape 5 sur 7</p>
+        <h2 id="t5">Le mouvement</h2>
+        <p class="tip">Un site peut rester immobile, ou s'animer quand on le parcourt. <b>Choisissez l'ambiance :</b> les trois exemples bougent sous vos yeux, et l'aperçu de votre site rejoue son arrivée. Le détail de chaque animation, je m'en occupe en construisant le site.</p>
+        <div class="mvs" id="motion" role="group" aria-label="Le mouvement du site"></div>
+        <p class="label" style="margin-top:26px">Essayez : voici ce que votre choix change</p>
+        <div class="tries" id="tries">
+          <figure><div class="tr t-btn"><span class="b" id="tryBtn">Réserver <i aria-hidden="true">→</i></span></div><figcaption><b>Un bouton</b>Passez la souris dessus, ou touchez-le.</figcaption></figure>
+          <figure><div class="tr t-cards" aria-hidden="true"><i></i><i></i><i></i></div><figcaption><b>Une suite de blocs</b>Leur arrivée quand on descend dans la page.</figcaption></figure>
+          <figure><div class="tr t-img" aria-hidden="true"><span></span></div><figcaption><b>Une photo</b>La façon dont elle apparaît.</figcaption></figure>
+        </div>
+        <div class="propose" style="margin-top:14px"><button class="btn small" type="button" id="replay">Rejouer</button><p>Rejoue les essais et l'arrivée de votre page dans l'aperçu.</p></div>
+        <p class="tip">Si un visiteur a demandé à son appareil de réduire les animations, le site reste immobile pour lui, quel que soit votre choix.</p>
+      </section>
+
+      <section class="step" data-panel="6" id="e6" aria-labelledby="t6">
+        <p class="n">Étape 6 sur 7</p>
+        <h2 id="t6">Le logo</h2>
         <p class="tip">Un bon logo de commerce est <b>simple, lisible de loin et beau en petit</b> (sur un téléphone, un tampon, une enseigne). Pas besoin d'un dessin compliqué : beaucoup de commerces ont juste leur nom bien écrit, avec une initiale.</p>
         <div class="choices" id="logoMode" role="group" aria-label="Votre logo">
           <button type="button" class="choice" data-v="oui" aria-pressed="false">J'ai déjà un logo</button>
@@ -609,13 +684,13 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
             <div><p class="label">Le symbole</p><div class="choices" id="shape" role="group" aria-label="Symbole du logo"></div></div>
             <div id="contentBox"><p class="label">Dans le symbole</p><div class="choices" id="content" role="group" aria-label="Contenu du symbole"></div></div>
             <div id="pictoBox" hidden><p class="label">Le dessin</p><div class="choices pictos" id="picto" role="group" aria-label="Dessin du symbole"></div></div>
-            <div><p class="label">Les lettres <span class="aside">(elles deviennent aussi celles de vos titres)</span></p><div class="choices" id="lfont" role="group" aria-label="Lettres du logo"></div></div>
+            <div><p class="label">Les lettres <span class="aside">(celles du style choisi à l'étape 4 ; elles deviennent aussi celles de vos titres)</span></p><div class="choices" id="lfont" role="group" aria-label="Lettres du logo"></div></div>
             <div><p class="label">Le nom</p><div class="choices" id="casse" role="group" aria-label="Majuscules"></div><div class="choices" id="espace" role="group" aria-label="Espacement des lettres" style="margin-top:8px"></div></div>
             <div><p class="label">La disposition</p><div class="choices" id="layout" role="group" aria-label="Disposition du logo"></div></div>
             <div id="lineBox" hidden><p class="label">Sous le nom</p><div class="choices" id="baseLine" role="group" aria-label="Ligne sous le nom"></div></div>
           </div>
           <div class="row"><button class="btn small" type="button" id="dlColor">Télécharger le logo (couleur)</button><button class="btn small" type="button" id="dlWhite">Version blanche</button><button class="btn small" type="button" id="dlMono">Une couleur</button><button class="btn small" type="button" id="dlSym">Symbole seul</button></div>
-          <p class="tip" style="margin-top:0">Fichiers PNG à fond transparent, prêts pour vos cartes, vos réseaux ou votre imprimeur. Toutes les versions sont présentées dans votre charte, à l'étape 6. On pourra l'affiner ensemble.</p>
+          <p class="tip" style="margin-top:0">Fichiers PNG à fond transparent, prêts pour vos cartes, vos réseaux ou votre imprimeur. Toutes les versions sont présentées dans votre charte, à l'étape 7. On pourra l'affiner ensemble.</p>
           <p class="tip" style="margin-top:0"><b>Avant de le déposer comme marque</b> ou de le faire graver sur une enseigne, vérifiez sur <a href="https://data.inpi.fr" target="_blank" rel="noopener">data.inpi.fr</a> qu'aucune marque de votre métier ne lui ressemble : les formes simples et les initiales sont courantes.</p>
         </div>
         <p class="tip" id="noLogo" hidden>Très bien : avec vos couleurs et vos lettres, on pourra en parler ensemble au moment de faire votre site.</p>
@@ -648,16 +723,16 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
       </div>
       <div class="swatches" id="swatches"></div>
       <p class="ty" id="mType"></p>
-      <p class="next"><button type="button" class="linkish" data-go="6">Voir ma charte complète</button> : versions du logo, codes des couleurs, interdits, applications.</p>
+      <p class="next"><button type="button" class="linkish" data-go="7">Voir ma charte complète</button> : versions du logo, codes des couleurs, interdits, applications.</p>
     </aside>
   </div>
 
-  <section class="done" data-panel="6" id="charte" aria-labelledby="t6">
+  <section class="done" data-panel="7" id="charte" aria-labelledby="t7">
     <div class="page">
       <p class="demo" id="demo" hidden>Ceci est un exemple : Ostrale est une entreprise imaginaire, pour vous montrer tout ce que contient une charte. L'outil prépare la même pour votre commerce. <a href="charte.html">Créer la mienne</a></p>
       <div class="cover" id="cover"></div>
-      <p class="n">Étape 6 sur 6</p>
-      <h2 id="t6">Votre charte</h2>
+      <p class="n">Étape 7 sur 7</p>
+      <h2 id="t7">Votre charte</h2>
       <p class="sub">Tout ce qu'il faut pour que votre commerce se reconnaisse partout, à garder sous la main et à donner à ceux qui fabriquent pour vous. Si vous revenez modifier une étape, tout se met à jour.</p>
       <ol class="toc" id="toc" aria-label="Sommaire">
         <li><button type="button" data-to="cs1">Présentation</button></li><li><button type="button" data-to="cs2">Le logo</button></li><li><button type="button" data-to="cs3">Protection et tailles</button></li><li><button type="button" data-to="cs4">Les interdits</button></li><li><button type="button" data-to="cs5">Les couleurs</button></li><li><button type="button" data-to="cs6">Les lettres</button></li><li><button type="button" data-to="cs7">Les applications</button></li><li><button type="button" data-to="cs8">Les règles en bref</button></li>
@@ -724,7 +799,7 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
       </div>
 
       <div class="final">
-        <button class="btn" type="button" data-go="5">Précédent</button>
+        <button class="btn" type="button" data-go="6">Précédent</button>
         <a class="btn primary" id="join" href="devis.html#charte" hidden>Joindre à mon devis</a>
         <button class="btn primary" type="button" id="print">Télécharger ma charte en PDF</button>
         <button class="btn" type="button" id="send">Me l'envoyer</button>
@@ -745,7 +820,18 @@ const KEY = "saitora-charte";   // la charte est gardée sur l'appareil, pour y 
 
 const TRADES = ["Restaurant","Boulangerie","Beauté","Artisan","Boutique","Location","Autre"];
 const PRESETS = [["Bord de mer","#1E4E6B","#F4F8FA","#E4572E"],["Boulangerie","#3A2210","#FBF3E4","#D9932B"],["Nature","#2F3A24","#F2F1EA","#7E72B0"],["Chic","#141012","#F5E6E1","#7A2232"],["Artisan","#2B1E15","#F3EFE8","#B5814F"],["Moderne","#111111","#FFFFFF","#2F6BFF"],["Terre cuite","#3B1F17","#FAF1EA","#C2552D"],["Olive","#2C3320","#F6F4EA","#A8842C"],["Nuit dorée","#101826","#F3F5F8","#D9A441"],["Menthe","#16302B","#F1F7F4","#1F9D7A"],["Bordeaux","#3A0F1A","#FAF3EE","#A3262F"],["Poudré","#3A3550","#FBF6F8","#D9728F"]];
-const FONTS = [["moderne","Moderne","Jost","Net et actuel"],["elegante","Élégante","Cormorant Garamond","Raffiné, classique"],["chaleureuse","Chaleureuse","Young Serif","Généreux, accueillant"],["manuscrite","Manuscrite","Caveat","Fait main, convivial"],["affiche","Affiche","Archivo Narrow","Direct, qui se voit de loin"]];
+// la banque de polices, rangée par style (fichiers dans polices/banque/, voir outils/banque-polices.py) ; la première de chaque style porte le nom du style
+const CATS = [["moderne","Moderne","Net et actuel"],["elegante","Élégante","Raffiné, classique"],["chaleureuse","Chaleureuse","Généreux, accueillant"],["ronde","Ronde","Doux, amical"],["manuscrite","Manuscrite","Fait main, convivial"],["affiche","Affiche","Direct, qui se voit de loin"],["caractere","Caractère","Original, qui se remarque"]];
+const BANK = { moderne: ["Jost","Inter","Poppins","Montserrat","Manrope","DM Sans","Outfit","Raleway"], elegante: ["Cormorant Garamond","Playfair Display","Bodoni Moda","Marcellus","Cinzel","Italiana","Libre Caslon Text"],
+  chaleureuse: ["Young Serif","Fraunces","Lora","DM Serif Display","Bitter","Zilla Slab","Abril Fatface"], ronde: ["Nunito","Quicksand","Comfortaa","Fredoka","Baloo 2"],
+  manuscrite: ["Caveat","Pacifico","Dancing Script","Kalam","Satisfy","Sacramento","Amatic SC"], affiche: ["Archivo Narrow","Oswald","Bebas Neue","Anton","Barlow Condensed","Fjalla One","League Gothic"],
+  caractere: ["Lobster","Righteous","Alfa Slab One","Syne","Unbounded","Limelight"] };
+// clé, style, famille, ce qu'elle dit, clé du style
+const FONTS = CATS.flatMap(([c, n, d]) => BANK[c].map((f, i) => [i ? f.toLowerCase().replace(/\s+/g, "-") : c, n, f, d, c]));
+// le mouvement du site : trois ambiances
+const MOTIONS = [["pose","Posé","Tout est là tout de suite. Sérieux, rapide, reposant.","Souvent choisi par un cabinet ou un artisan.","Posé : la page s'affiche d'un coup, presque rien ne bouge."],
+  ["fluide","Fluide","Les éléments arrivent en douceur quand on descend dans la page.","Le choix le plus courant.","Fluide : les éléments arrivent en douceur, sans distraire."],
+  ["vivant","Vivant","Les blocs glissent, les photos se dévoilent, les boutons réagissent.","Pour un restaurant, une boutique, un lieu qui donne envie.","Vivant : les blocs glissent, les photos se dévoilent, les boutons réagissent."]];
 const SHAPES = [["rond","Rond"],["carre","Carré"],["arche","Arche"],["losange","Losange"],["hexa","Hexagone"],["ecusson","Écusson"],["contour","Cercle tracé"],["aucun","Pas de symbole"]];
 const CONTENTS = [["initiale","L'initiale"],["deux","Deux initiales"],["picto","Un dessin"]];
 // petits dessins, tracés dans une grille de 24 sur 24
@@ -759,7 +845,7 @@ const ASSETS = ["Des photos de qualité","Une enseigne","Des cartes de visite","
 // teinte de départ par métier (degrés sur le cercle des couleurs)
 const HUE = { Restaurant: 200, Boulangerie: 32, "Beauté": 340, Artisan: 212, Boutique: 280, Location: 95, Autre: 222 };
 
-const state = { trade: "", logoMode: "", logoName: "", logoData: "", logoEl: null, shape: "rond", content: "initiale", picto: "", casse: "normal", espace: "normal", ideaSeed: 1, layout: "ligne", font: "moderne", mood: [], assets: [], multi: false, actColors: [], baseline: true };
+const state = { trade: "", logoMode: "", logoName: "", logoData: "", logoEl: null, shape: "rond", content: "initiale", picto: "", casse: "normal", espace: "normal", ideaSeed: 1, layout: "ligne", font: "moderne", motion: "fluide", mood: [], assets: [], multi: false, actColors: [], baseline: true };
 let step = 0;
 // ?exemple : la charte d'une entreprise imaginaire, pour montrer le résultat complet (rien n'est enregistré)
 const Q = new URLSearchParams(location.search);
@@ -822,7 +908,7 @@ function suggest(){
   $("c2").value = mod > .55 ? hsl2hex(h, 12, 98) : hsl2hex(40, 40, 96 - lux * 2);
   $("c3").value = nrj > .5 ? hsl2hex(h + 170 + nrj * 20, 55 + col * 30, 48) : hsl2hex(h + 12, 45 + col * 30, 46);
   state.font = lux > .6 ? (mod > .6 ? "moderne" : "elegante") : mod > .65 ? (nrj > .6 ? "affiche" : "moderne") : (nrj < .4 && ["Boulangerie", "Restaurant"].includes(state.trade) ? "manuscrite" : "chaleureuse");
-  $("suggested").textContent = `Proposition faite : titres « ${fontOf(state.font)[1]} » et trois couleurs accordées. Ajustez-les aux étapes 3 et 4.`;
+  $("suggested").textContent = `Proposition faite : titres en ${fontOf(state.font)[2]} et trois couleurs accordées. Ajustez-les aux étapes 3 et 4.`;
   render();
 }
 
@@ -976,7 +1062,7 @@ function ideas(seed){
     const shape = n === 0 ? "rond" : pick(SHAPES)[0];
     const content = shape === "aucun" ? "initiale" : n === 0 ? "picto" : pick(["initiale", "initiale", "deux", "picto", "picto"]);
     const font = n < 2 ? state.font : pick(FONTS)[0];
-    const casse = font === "manuscrite" ? "normal" : pick(["normal", "maj"]);
+    const casse = fontOf(font)[4] === "manuscrite" ? "normal" : pick(["normal", "maj"]);
     const idea = { shape, content, picto: content === "picto" ? (rnd() < .6 ? own : pick(PICTOS)[0]) : state.picto, font, casse,
       espace: casse === "maj" ? pick(["normal", "large"]) : "normal", layout: shape === "aucun" ? "ligne" : pick(["ligne", "ligne", "pile"]) };
     const k = JSON.stringify(idea); if (!seen.has(k)) { seen.add(k); out.push(idea); }
@@ -1002,8 +1088,8 @@ function renderTests(d){
   const name = d.nom || "", hints = [];
   if (name.length > 18 && state.layout === "ligne" && state.shape !== "aucun") hints.push("Votre nom est long : en disposition empilée, il restera plus lisible en petit.");
   if (state.shape !== "aucun" && contrast(d.boutons, d.fond) < 2) hints.push("Le symbole ressort peu sur votre fond : prenez une couleur vive plus marquée à l'étape 3.");
-  if (state.font === "manuscrite" && state.casse === "maj") hints.push("Les lettres manuscrites se lisent mal en majuscules : gardez le nom comme écrit.");
-  if (state.font === "elegante" && state.espace === "serre") hints.push("Ces lettres fines se collent en petit : essayez l'espacement normal.");
+  if (fontOf(state.font)[4] === "manuscrite" && state.casse === "maj") hints.push("Les lettres manuscrites se lisent mal en majuscules : gardez le nom comme écrit.");
+  if (fontOf(state.font)[4] === "elegante" && state.espace === "serre") hints.push("Ces lettres fines se collent en petit : essayez l'espacement normal.");
   $("logoHint").hidden = !hints.length; $("logoHint").textContent = hints.join(" ");
 }
 const slug = () => (data().nom || "commerce").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -1018,7 +1104,7 @@ function trimmed(cv){
   for (let y = 0; y < H; y += 2) for (let i = 0; i < W; i += 2) if (d[(y * W + i) * 4 + 3] > 8) { if (y < t) t = y; if (y > b) b = y; if (i < l) l = i; if (i > r) r = i; }
   if (r <= l || b <= t) return cv.toDataURL("image/png");
   const pad = 6, o = document.createElement("canvas"); o.width = r - l + pad * 2; o.height = b - t + pad * 2;
-  o.getContext("2d").drawImage(cv, l - pad, t - pad, o.width, o.height, 0, 0, o.width, o.height);
+  o.getContext("2d").putImageData(x.getImageData(l - pad, t - pad, o.width, o.height), 0, 0);   // les points relus, recopiés tels quels
   return o.toDataURL("image/png");
 }
 const logoImage = () => state.logoMode === "oui" && state.logoData ? state.logoData : state.logoMode === "creer" ? fresh() : "";
@@ -1034,7 +1120,7 @@ function tint(img, color){
   x.globalCompositeOperation = "source-in"; x.fillStyle = color; x.fillRect(0, 0, c.width, c.height);
   return c.toDataURL("image/png");
 }
-// toutes les versions du logo, pour la charte (seulement à l'étape 6 : c'est le calcul le plus lourd)
+// toutes les versions du logo, pour la charte (seulement à l'étape 7 : c'est le calcul le plus lourd)
 function logoSet(){
   const d = data();
   if (state.logoMode === "creer") {
@@ -1055,7 +1141,7 @@ function data(){
   return { nom: $("name").value.trim(), phrase: $("tagline").value.trim(), metier: state.trade,
     logo: state.logoMode === "oui" ? (state.logoName || "oui, à envoyer") : state.logoMode === "creer" ? "créé avec l'outil" : state.logoMode === "non" ? "à créer" : "",
     principale: $("c1").value.toUpperCase(), fond: $("c2").value.toUpperCase(), boutons: $("c3").value.toUpperCase(),
-    titres: fontOf(state.font)[1], ambiance: state.mood.join(", "), deja: state.assets.join(", "), reseaux: $("social").value.trim(),
+    titres: fontOf(state.font)[2], mouvement: MOTIONS.find(m => m[0] === state.motion)[1], ambiance: state.mood.join(", "), deja: state.assets.join(", "), reseaux: $("social").value.trim(),
     perso: ["p1", "p2", "p3", "p4"].map(id => $(id).value).join(","), forme: state.shape, dispo: state.layout, contenu: state.content, dessin: state.picto, casse: state.casse, espace: state.espace,
     activites: activities().join(", "), multi: state.multi, couleursActivites: state.multi ? actColors().join(", ") : "", ligne: state.baseline };
 }
@@ -1092,6 +1178,14 @@ function rules(d){
 function render(){
   const d = data(), f = fontOf(state.font), on3 = onColor(d.boutons);
   const press = (sel, test) => document.querySelectorAll(sel).forEach(b => b.setAttribute("aria-pressed", test(b)));
+  // les lettres : les polices du style choisi, avec le nom du commerce
+  state.fcat ||= fontOf(state.font)[4];
+  if ($("fonts").dataset.c !== state.fcat) { $("fonts").dataset.c = state.fcat;
+    $("fonts").innerHTML = FONTS.filter(x => x[4] === state.fcat).map(([k, , fam]) => `<button type="button" class="font" data-k="${k}" aria-pressed="false"><b style="font-family:'${fam}',var(--font)"></b><small>${fam}</small></button>`).join("");
+    $("fcount").textContent = `${FONTS.length} polices en tout, rangées en ${CATS.length} styles. Toutes sont gratuites et libres d'utilisation.`; }
+  press("#fcat .choice", b => b.dataset.v === state.fcat);
+  press("#motion .mv", b => b.dataset.v === state.motion);
+  $("work").dataset.mv = state.motion;
   press("#trade .choice", b => b.dataset.v === state.trade);
   press("#fonts .font", b => b.dataset.k === state.font);
   press("#logoMode .choice", b => b.dataset.v === state.logoMode);
@@ -1100,7 +1194,7 @@ function render(){
   for (const id of ["mood", "assets"]) press(`#${id} .choice`, b => state[id].includes(b.dataset.v));
   $("drop").hidden = state.logoMode !== "oui"; $("maker").hidden = state.logoMode !== "creer"; $("noLogo").hidden = state.logoMode !== "non";
   if (state.logoData) { $("logoImg").src = state.logoData; $("logoImg").hidden = false; $("logoPh").hidden = true; }
-  const wk = $("work").style; wk.setProperty("--c1", d.principale); wk.setProperty("--c2", d.fond);
+  const wk = $("work").style; wk.setProperty("--c1", d.principale); wk.setProperty("--c2", d.fond); wk.setProperty("--c3", d.boutons); wk.setProperty("--on-c3", on3);
   // les trois couleurs : un grand carré par rôle, et des nuances proches à toucher
   const [h1, s1] = hex2hsl(d.principale); if (s1 > 8) state.hue = h1;
   const H = state.hue ?? 205, st = Math.max(22, Math.min(70, s1 > 8 ? s1 : 40));
@@ -1119,10 +1213,13 @@ function render(){
   $("harmony").innerHTML = [["comp", "Contrastée"], ["voisines", "Douce"], ["camaieu", "Camaïeu"]].map(([k, n]) => { const c = harmony(base, k); return pal(n, ...c, `data-h="${k}" aria-pressed="${same(...c)}"`); }).join("");
   // les lettres : le nom du commerce, écrit dans chaque style
   document.querySelectorAll("#fonts .font b").forEach(b => b.textContent = d.nom || "Votre commerce");
+  // les lettres du logo : les polices du même style que celle des titres
+  const fc = fontOf(state.font)[4];
+  if ($("lfont").dataset.c !== fc) { vis("lfont", FONTS.filter(x => x[4] === fc).map(x => [x[0], x[2]])); $("lfont").dataset.c = fc; }
   placeTry();
   if (state.logoMode === "creer") {
     drawLogo($("logoCanvas"));
-    if (step === 5) { renderIdeas(d); renderTests(d);
+    if (step === 6) { renderIdeas(d); renderTests(d);
       for (const [id, key, sym] of VIS) $(id).querySelectorAll("canvas").forEach(cv => { const v = cv.parentNode.dataset.v; drawLogo(cv, { symbol: sym, st: { [key]: key === "baseline" ? v === "oui" : v } }); }); }
   }
   drawPictoChips();
@@ -1166,7 +1263,8 @@ function render(){
   $("swatches").innerHTML = [["Principale", d.principale], ["Fond", d.fond], ["Boutons", d.boutons]].map(([n, h]) => `<div class="sw" style="background:${h};color:${onColor(h)}"><b>${n}</b><code>${h}</code></div>`).join("");
   $("mType").innerHTML = `<b style="font-family:'${f[2]}',var(--font)">Aa</b><span>Titres en ${f[2]}${f[2] === "Jost" ? ", comme le texte" : ", texte en Jost"}</span>`;
 
-  if (step === 6) charter(d);
+  if (step === 7) charter(d);
+  ensure([state.font, ...(step === 4 ? FONTS.filter(x => x[4] === state.fcat).map(x => x[0]) : []), ...(step === 6 && state.logoMode === "creer" ? [...ideaList.map(i => i.font), ...FONTS.filter(x => x[4] === fc).map(x => x[0])] : [])]);
   if (!LECTURE) try { localStorage.setItem(KEY, JSON.stringify({ ...d, quand: Date.now() })); } catch (_) {}
 }
 
@@ -1202,6 +1300,7 @@ function charter(d){
     ["Le logo", state.logoMode === "creer" ? SHAPE_SAYS[state.shape] + (state.shape !== "aucun" && state.content === "picto" ? ` Dedans, ${PICTOS.find(p => p[0] === pictoOf(state))[2]} dit votre métier avant même qu'on lise le nom.` : "") : sent ? "Votre logo reste la base de tout : on ne le redessine pas, on fixe la façon de l'utiliser." : "Votre nom, toujours écrit de la même façon dans la police des titres, tient lieu de logo."],
     acts.length && state.baseline ? ["La ligne sous le nom", `Elle reprend vos activités : en un coup d'œil, on sait ce que vous faites.${state.multi && acts.length > 1 ? " Chaque activité a sa couleur, qu'on retrouve partout où on en parle." : ""}`] : null,
     ["Les lettres", `${f[2]} pour les titres : ${f[3].toLowerCase()}.${f[2] === "Jost" ? "" : " Jost, très lisible, pour le texte."}`],
+    ["Le mouvement", MOTIONS.find(m => m[0] === state.motion)[4]],
     ["Les couleurs", `Trois couleurs, toujours les mêmes et dans les mêmes proportions : ${says(d.principale).split(", ")[0]} pour la principale, ${says(d.boutons).split(", ")[0]} pour la couleur vive.`],
   ].filter(Boolean).map(([t, p]) => `<p><b>${t}</b>${esc(p)}</p>`).join("");
   $("pLogo").innerHTML = logo("couleur");
@@ -1264,16 +1363,25 @@ const chips = (id, list) => $(id).innerHTML = list.map(v => { const [k, n] = Arr
 // les réglages du logo : chaque choix est une vignette du logo (ou du symbole) avec ce réglage
 const VIS = [["shape", "shape", true], ["content", "content", true], ["lfont", "font", false], ["casse", "casse", false], ["espace", "espace", false], ["layout", "layout", false], ["baseLine", "baseline", false]];
 const vis = (id, list, sym, cls = "") => { $(id).className = `choices vis ${sym ? "sym" : ""} ${cls}`; $(id).innerHTML = list.map(([k, n]) => `<button type="button" class="choice v" data-v="${k}" aria-pressed="false"><canvas width="${sym ? 160 : 390}" height="${sym ? 160 : 150}" aria-hidden="true"></canvas>${n}</button>`).join(""); };
-vis("shape", SHAPES, true); vis("content", CONTENTS, true); vis("lfont", FONTS.map(([k, n]) => [k, n])); vis("casse", CASSES, false, "two2"); vis("espace", ESPACES); vis("layout", LAYOUTS, false, "two2"); vis("baseLine", [["oui", "Avec vos activités"], ["non", "Sans"]], false, "two2");
+vis("shape", SHAPES, true); vis("content", CONTENTS, true); vis("lfont", []); vis("casse", CASSES, false, "two2"); vis("espace", ESPACES); vis("layout", LAYOUTS, false, "two2"); vis("baseLine", [["oui", "Avec vos activités"], ["non", "Sans"]], false, "two2");
 // une palette en petit : un fond, un titre, une ligne de texte et un bouton
 function pal(n, a, b, c, attrs = ""){ return `<button type="button" class="pal" ${attrs} style="--a:${a};--b:${b};--c:${c}"><span class="pv" aria-hidden="true"><i class="t"></i><i class="l"></i><i class="k"></i></span><span class="nm">${esc(n)}</span></button>`; }
 // le logo en direct : à droite sur grand écran, collé en haut sur téléphone
+// les polices sont chargées quand on en a besoin (le logo est dessiné sur un canevas : on redessine une fois la police arrivée)
+const fontsAsked = new Set();
+function ensure(keys){
+  const todo = [...new Set(keys)].filter(k => !fontsAsked.has(k)); if (!todo.length) return;
+  todo.forEach(k => fontsAsked.add(k));
+  Promise.all(todo.map(k => document.fonts.load(`600 40px "${fontOf(k)[2]}"`))).catch(() => {}).then(() => { ideaKey = ""; render(); });
+}
+// rejoue l'arrivée de la page dans l'aperçu, et les essais de l'étape « Le mouvement »
+function play(){ for (const el of [$("mock"), $("tries")]) { el.classList.remove("go"); void el.offsetWidth; el.classList.add("go"); } }
 const WIDE = matchMedia("(min-width:901px)");
 function placeTry(){
-  const inSide = step === 5 && state.logoMode === "creer" && WIDE.matches, t = $("try");
+  const inSide = step === 6 && state.logoMode === "creer" && WIDE.matches, t = $("try");
   if (inSide && t.parentNode !== $("side")) $("side").prepend(t);
   if (!inSide && t.parentNode !== $("tryHome")) $("tryHome").append(t);
-  $("side").classList.toggle("logo", inSide);
+  $("side").classList.toggle("avec-logo", inSide);
 }
 WIDE.addEventListener("change", placeTry);
 $("picto").innerHTML = PICTOS.map(([k, n]) => `<button type="button" class="choice" data-v="${k}" aria-pressed="false"><canvas width="44" height="44" aria-hidden="true"></canvas>${n}</button>`).join("");
@@ -1284,7 +1392,12 @@ chips("mood", MOODS); chips("assets", ASSETS);
 $("trade").innerHTML = TRADES.map(t => `<button type="button" class="choice pic" data-v="${esc(t)}" aria-pressed="false"><canvas width="44" height="44" aria-hidden="true"></canvas>${esc(t)}</button>`).join("");
 $("presets").innerHTML = PRESETS.map(([n, a, b, c], i) => pal(n, a, b, c, `data-i="${i}" aria-pressed="false"`)).join("");
 $("hues").insertAdjacentHTML("afterbegin", Array.from({ length: 12 }, (_, i) => hsl2hex(i * 30, 55, 42)).map(c => `<button type="button" class="hue" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="false"></button>`).join(""));
-$("fonts").innerHTML = FONTS.map(([k, n, f, d]) => `<button type="button" class="font" data-k="${k}" aria-pressed="false"><b style="font-family:'${f}',var(--font)">${n}</b><small>${n} : ${d.toLowerCase()}</small></button>`).join("");
+$("fcat").innerHTML = CATS.map(([k, n]) => `<button type="button" class="choice" data-v="${k}" aria-pressed="false">${n}</button>`).join("");
+$("fcat").addEventListener("click", e => { const b = e.target.closest(".choice"); if (!b) return; state.fcat = b.dataset.v; render(); });
+$("motion").innerHTML = MOTIONS.map(([k, n, d, who]) => `<button type="button" class="mv" data-v="${k}" aria-pressed="false"><span class="sc" aria-hidden="true"><i class="t"></i><i class="l"></i><i class="l s"></i><i class="k"></i><i class="p"></i></span><b>${n}</b><small>${d}</small><small class="who">${who}</small></button>`).join("");
+$("motion").addEventListener("click", e => { const b = e.target.closest(".mv"); if (!b) return; state.motion = b.dataset.v; render(); play(); });
+$("replay").addEventListener("click", play);
+{ const tb = $("tryBtn"), on = v => () => tb.classList.toggle("on", v); tb.addEventListener("pointerenter", on(true)); tb.addEventListener("pointerleave", on(false)); tb.addEventListener("pointerdown", on(true)); tb.addEventListener("pointerup", () => setTimeout(on(false), 500)); }
 
 const one = (id, key) => $(id).addEventListener("click", e => { const b = e.target.closest(".choice"); if (!b) return; state[key] = b.dataset.v; render(); });
 one("trade", "trade"); one("logoMode", "logoMode"); one("shape", "shape"); one("layout", "layout");
@@ -1317,14 +1430,14 @@ const summary = () => { const d = data(), r = rules(d); return [
   `Logo : ${d.logo || "à préciser"}`,
   d.activites ? `Activités : ${d.activites}${d.couleursActivites ? ` (couleurs ${d.couleursActivites})` : ""}` : null,
   `Couleurs : principale ${d.principale}, fond ${d.fond}, boutons ${d.boutons}`,
-  `Titres : ${d.titres}`, d.ambiance ? `Ambiance : ${d.ambiance}` : null, d.deja ? `Déjà disponible : ${d.deja}` : null, d.reseaux ? `En ligne : ${d.reseaux}` : null,
+  `Titres : ${d.titres}`, `Mouvement : ${d.mouvement}`, d.ambiance ? `Ambiance : ${d.ambiance}` : null, d.deja ? `Déjà disponible : ${d.deja}` : null, d.reseaux ? `En ligne : ${d.reseaux}` : null,
   "", "Règles d'usage :", ...r.dos.map(t => "- " + t),
 ].filter(x => x !== null).join("\n"); };
 $("send").addEventListener("click", () => {
   const d = data();
   location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(`Charte graphique, ${d.nom || "mon commerce"}`)}&body=${encodeURIComponent(summary() + (state.logoMode === "oui" || state.logoMode === "creer" ? "\n\n(Je joins mon logo à ce message.)" : ""))}`;
   $("ok").hidden = false;
-  $("ok").textContent = state.logoMode === "creer" ? "Votre messagerie s'est ouverte avec votre charte. Téléchargez votre logo (étape 5) et joignez-le au message avant d'envoyer."
+  $("ok").textContent = state.logoMode === "creer" ? "Votre messagerie s'est ouverte avec votre charte. Téléchargez votre logo (étape 6) et joignez-le au message avant d'envoyer."
     : state.logoMode === "oui" ? "Votre messagerie s'est ouverte avec votre charte. Pensez à joindre le fichier de votre logo avant d'envoyer."
     : "Votre messagerie s'est ouverte avec votre charte : il ne reste plus qu'à appuyer sur « Envoyer ».";
 });
@@ -1340,7 +1453,8 @@ if (saved.reseaux) $("social").value = saved.reseaux;
 if (saved.activites) $("acts").value = saved.activites;
 state.multi = !!saved.multi; if (saved.couleursActivites) state.actColors = saved.couleursActivites.split(", ");
 if (saved.ligne === false) state.baseline = false;
-if (saved.titres) { const f = FONTS.find(x => x[1] === saved.titres); if (f) state.font = f[0]; }
+if (saved.titres) { const f = FONTS.find(x => x[2] === saved.titres) || FONTS.find(x => x[1] === saved.titres); if (f) state.font = f[0]; }
+if (saved.mouvement) { const m = MOTIONS.find(x => x[1] === saved.mouvement); if (m) state.motion = m[0]; }
 if (saved.ambiance) state.mood = saved.ambiance.split(", ").filter(v => MOODS.includes(v));
 if (saved.deja) state.assets = saved.deja.split(", ").filter(v => ASSETS.includes(v));
 if (saved.perso) saved.perso.split(",").forEach((v, i) => { if ($("p" + (i + 1))) $("p" + (i + 1)).value = v; });
@@ -1348,19 +1462,22 @@ if (saved.forme) state.shape = saved.forme;
 if (saved.dispo) state.layout = saved.dispo;
 for (const [k, s] of [["contenu", "content"], ["dessin", "picto"], ["casse", "casse"], ["espace", "espace"]]) if (saved[k]) state[s] = saved[k];
 if (saved.logo) state.logoMode = saved.logo === "à créer" ? "non" : saved.logo === "créé avec l'outil" ? "creer" : "oui";
-// ——— un écran par étape (0 : présentation, 1 à 5 : étapes, 6 : la charte)
-const TITLES = ["", "Votre commerce", "Sa personnalité", "Les couleurs", "Les lettres", "Le logo", "Votre charte"];
+// ——— un écran par étape (0 : présentation, 1 à 6 : étapes, 7 : la charte)
+const TITLES = ["", "Votre commerce", "Sa personnalité", "Les couleurs", "Les lettres", "Le mouvement", "Le logo", "Votre charte"];
 function go(n, push = true){
-  step = Math.max(0, Math.min(6, n));
+  step = Math.max(0, Math.min(7, n));
   document.body.dataset.step = step;
+  document.body.classList.toggle("mini", step >= 2 && step <= 5);   // sur téléphone : l'aperçu réduit reste en haut
+  if (step === 4) state.fcat = fontOf(state.font)[4];
+  if (step === 5) setTimeout(play, 350);
   document.querySelectorAll(".step").forEach(el => el.classList.toggle("on", Number(el.dataset.panel) === step));
   $("stepper").hidden = step === 0;
-  $("prog").style.width = `${step / 6 * 100}%`;
+  $("prog").style.width = `${step / 7 * 100}%`;
   document.querySelectorAll("#stepper [data-go]").forEach(b => { const k = Number(b.dataset.go); b.classList.toggle("done", k < step); if (k === step) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
-  $("count").textContent = step && step < 6 ? `Ensuite : ${TITLES[step + 1].toLowerCase()}` : "";
+  $("count").textContent = step && step < 7 ? `Ensuite : ${TITLES[step + 1].toLowerCase()}` : "";
   document.querySelector("#stepper [aria-current]")?.scrollIntoView({ block: "nearest", inline: "center" });   // sur téléphone, l'étape en cours reste visible
   $("prev").textContent = step === 1 ? "Retour" : "Précédent";
-  $("next").textContent = step === 5 ? "Voir ma charte" : "Suivant";
+  $("next").textContent = step === 6 ? "Voir ma charte" : "Suivant";
   if (push) history.pushState({ step }, "", step ? `#etape-${step}` : location.pathname + location.search);
   if (!LECTURE) try { localStorage.setItem(KEY + "-etape", step); } catch (_) {}
   document.title = step ? `${TITLES[step]}, votre charte graphique, Saitora` : "Créez votre charte graphique, Saitora";
@@ -1373,7 +1490,7 @@ $("next").addEventListener("click", () => go(step + 1));
 addEventListener("popstate", e => go(e.state?.step ?? 0, false));   // bouton retour du téléphone : étape précédente
 let lastStep = 0; try { lastStep = Number(localStorage.getItem(KEY + "-etape")) || 0; } catch (_) {}
 if (!LECTURE && lastStep > 0 && saved.nom) { $("resume").hidden = false; $("resume").addEventListener("click", () => go(lastStep)); }
-const fromHash = Number((location.hash.match(/etape-(\d)/) || [])[1]) || (LECTURE ? 6 : 0);
+const fromHash = Number((location.hash.match(/etape-(\d)/) || [])[1]) || (LECTURE ? 7 : 0);
 if (EXEMPLE) { $("demo").hidden = false; $("mine").hidden = false; $("send").hidden = true; $("nextDevis").hidden = true; }
 if (VOIR) { $("demo").hidden = false; $("demo").textContent = `Charte reçue avec une demande de devis${VOIR.nom ? `, pour ${VOIR.nom}` : ""}.`; $("send").hidden = true; $("nextDevis").hidden = true; }
 // la charte part avec la demande de devis : gardée le temps de l'onglet, puis retour au devis
@@ -1384,7 +1501,7 @@ $("toDevis").addEventListener("click", joinDevis);
 history.replaceState({ step: fromHash }, "", location.href);
 go(fromHash, false);
 // le logo et les idées sont dessinés sur un canevas : on charge les cinq polices, puis on redessine
-Promise.all(FONTS.map(f => document.fonts.load(`600 40px "${f[2]}"`))).catch(() => {}).then(() => { ideaKey = ""; render(); });
+
 </script>
 </body>
 </html>

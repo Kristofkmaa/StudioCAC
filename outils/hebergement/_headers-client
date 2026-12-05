@@ -1,0 +1,16 @@
+# Écrit par outils/publier.py --client <nom> (modèle : outils/hebergement/_headers-client)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  X-Frame-Options: SAMEORIGIN
+
+# Adresses de test : jamais dans les moteurs de recherche
+https://:projet.:compte.workers.dev/*
+  X-Robots-Tag: noindex
+https://<nom>.saitora.fr/*
+  X-Robots-Tag: noindex
+
+# Polices : gardées longtemps par le navigateur
+/polices/*
+  Cache-Control: public, max-age=31536000, immutable

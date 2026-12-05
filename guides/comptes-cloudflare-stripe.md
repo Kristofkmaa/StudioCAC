@@ -38,7 +38,7 @@ Pourquoi : c'est sa société qui encaisse, c'est donc elle que Stripe doit cont
 
 ### Étapes, toi tout seul ensuite
 
-6. **Brancher le site** : dans le compte du client, « Workers & Pages », créer un projet à partir du dépôt GitHub, et indiquer le dossier du client (`clients/<nom>`). À chaque fois que Claude publie, Cloudflare met le site à jour tout seul. *À vérifier sur la Grotte : c'est la première fois qu'on le fait, et le dépôt doit sans doute devenir privé ou être séparé par client avant (voir `ETAT.md`, « passer en hébergement pro »).*
+6. **Brancher le site** : dans le compte du client, « Workers & Pages », créer un projet à partir du dépôt GitHub, et indiquer le dossier du client (`clients/<nom>`). Cloudflare oriente aujourd'hui les nouveaux projets vers « Workers » plutôt que « Pages » : prendre ce qu'il propose, puis relier la base de données au projet. À chaque fois que Claude publie, Cloudflare met le site à jour tout seul. *À vérifier sur la Grotte : c'est la première fois qu'on le fait, et le dépôt doit sans doute devenir privé ou être séparé par client avant (voir `ETAT.md`, « passer en hébergement pro »).*
 7. **Ranger les clés secrètes** (celle de Stripe, voir plus bas) dans le projet Cloudflare : réglages du projet, « Variables and Secrets », type **Secret**. Une fois enregistrée, la clé n'est plus lisible par personne, même par toi.
 8. **Le nom de domaine** : le jour de la bascule seulement, on ajoute le domaine du client dans le projet et on change un réglage chez celui qui vend le domaine (OVH ou autre). Le domaine reste au nom du client.
 
@@ -47,6 +47,8 @@ Pourquoi : c'est sa société qui encaisse, c'est donc elle que Stripe doit cont
 **À quoi ça sert :** encaisser par carte sur le site. Le client paie, l'argent arrive sur le compte Stripe du commerçant, puis sur son compte en banque quelques jours après.
 
 **Ce que ça coûte :** pas d'abonnement. Une commission sur chaque paiement, autour de **1,5 % + 0,25 €** pour une carte européenne classique, plus pour les cartes professionnelles et hors Europe. Ces chiffres viennent de sites tiers et ne sont pas tous d'accord : *à vérifier sur la [page officielle](https://stripe.com/fr/pricing) avant de l'annoncer au client.*
+
+**Si le client a déjà un compte Stripe** (c'est le cas de la Grotte Napoléon, dont le compte est branché sur son ancien site) : on n'en crée pas un deuxième. On saute les étapes 1 et 2, il t'invite sur son compte, et on crée une **nouvelle** clé limitée et un **nouveau** point de contact pour le nouveau site. On ne touche pas à ce que l'ancien site utilise tant qu'il tourne encore.
 
 ### Étapes, avec le client
 
@@ -63,6 +65,20 @@ Pourquoi : c'est sa société qui encaisse, c'est donc elle que Stripe doit cont
 8. **Coller cette clé dans Cloudflare** (partie 1, étape 7). Nulle part ailleurs.
 9. **Créer le point de contact** (« webhook ») : c'est par là que Stripe prévient le site qu'un paiement a réussi. Stripe donne un deuxième secret, à ranger lui aussi dans Cloudflare.
 10. **Faire un vrai paiement d'essai** d'un petit montant avec le client, puis le rembourser, avant d'annoncer que ça marche.
+
+## Partie 3 : ce qu'il faut aussi prévoir
+
+Ces trois points ne sont pas encore tranchés : on les fixera sur le premier vrai cas, puis on complétera ce guide.
+
+- **Les e-mails de confirmation.** Stripe envoie tout seul un reçu de paiement, mais pas le billet ni la confirmation de réservation. Il faut un service d'envoi d'e-mails : un compte de plus au nom du client, une clé de plus à ranger en « Secret » dans Cloudflare, et des réglages sur le nom de domaine pour que les messages n'arrivent pas dans les indésirables. *Service et prix à choisir.*
+- **La connexion du gérant à sa page.** Pas de mot de passe fait maison. Piste : « Cloudflare Access », qui envoie un code par e-mail au gérant. *Gratuit pour une petite équipe d'après ce qu'on sait, à vérifier.*
+- **Le code est visible tant que le dépôt est public.** Le programme côté serveur sera lisible par tous. Sans clé dedans ce n'est pas dangereux, mais c'est une raison de plus de passer le dépôt en privé (voir `ETAT.md`).
+
+## Si le client quitte un ancien système (WordPress ou autre)
+
+- **Reprendre les réservations déjà prises** : elles doivent apparaître dans le nouveau calendrier avant la bascule, sinon on vend deux fois la même place.
+- **Ne rien oublier de ce que l'ancien système faisait** : boutique, bons cadeaux, e-mails automatiques, pages légales. On en fait la liste avec le client avant de commencer.
+- **Garder l'ancien en marche** jusqu'au jour de la bascule, puis encore quelques semaines en lecture seule, le temps de vérifier qu'il ne manque rien.
 
 ## Ce que Claude fait, et ce qu'il ne voit jamais
 
@@ -89,6 +105,7 @@ Pourquoi : c'est sa société qui encaisse, c'est donc elle que Stripe doit cont
 - [ ] Un vrai petit paiement a réussi, puis a été remboursé.
 - [ ] Le client a reçu l'e-mail de confirmation et sait où voir ses réservations et son argent.
 - [ ] Les conditions de vente et les mentions légales du site disent qui encaisse.
+- [ ] Si le client avait un ancien système : ses réservations déjà prises sont reprises, et tout ce qu'il faisait est remplacé (boutique comprise).
 - [ ] L'ancien système (WordPress ou autre) reste en place jusqu'à ce point, et n'est coupé qu'après.
 
 ## Si le client part

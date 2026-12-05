@@ -3,6 +3,9 @@
 {
   "name": "saitora",
   "compatibility_date": "2026-06-01",
+  // l'adresse provisoire …workers.dev reste ouverte tant que saitora.fr n'est pas branché ; pas d'adresse publique par version
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./_site",
     "not_found_handling": "404-page"

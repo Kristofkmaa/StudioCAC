@@ -5,6 +5,7 @@ Disallow: /clients/
 Disallow: /saitorapp/
 Disallow: /essais/
 Disallow: /labo/
+Disallow: /animations/
 Disallow: /espace-pro.html
 
 Sitemap: https://saitora.fr/sitemap.xml

@@ -21,7 +21,13 @@
   // la base de données de la Grotte, rien qu'à elle (l'identifiant n'est pas un secret)
   "d1_databases": [
     { "binding": "DB", "database_name": "la-grotte-napoleon", "database_id": "81869ff3-4ebd-4338-89a8-4055aeba5fd6" }
-  ]
-  // La page du gérant (/api/gestion/*) reste fermée tant que la connexion Cloudflare Access n'est pas réglée
-  // (variables ACCES_EQUIPE et ACCES_AUD, à ajouter ici le moment venu : ce ne sont pas des secrets).
+  ],
+  // La connexion du gérant : Cloudflare Access (code reçu par e-mail) garde /gerant et /api/gestion/.
+  // Le programme revérifie lui-même le jeton d'Access avec ces deux repères (ce ne sont pas des secrets).
+  // Quand le site changera d'adresse (grotte.saitora.fr, puis le domaine du client), ajouter la nouvelle
+  // adresse à l'application Access « La Grotte Napoléon : gérant » ; ACCES_AUD ne change pas.
+  "vars": {
+    "ACCES_EQUIPE": "saitora",
+    "ACCES_AUD": "f7cb1408c01fd6758c9659a4d57a2a12a7213a3f08548459d7f5a454580606ad"
+  }
 }

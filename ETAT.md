@@ -61,10 +61,11 @@ Les pages du site sont à la racine (leur place donne leur adresse sur saitora.f
 
 ## Commandes en cours (une session par commande)
 
-Méthode décidée le 5 décembre 2026, détaillée dans `CLAUDE.md` : la session maître place chaque commande dans sa propre session. Aucune session de commande ouverte pour l'instant ; les sites clients déjà faits (Grotte Napoléon, CioCio maison, etc.) ont été construits dans la session maître, et chacun passera dans sa session à la prochaine demande qui le concerne.
+Méthode décidée le 5 décembre 2026, détaillée dans `CLAUDE.md` : la session maître place chaque commande dans sa propre session. Les sites clients déjà faits (CioCio maison, etc.) ont été construits dans la session maître ; chacun passe dans sa session à la prochaine demande qui le concerne.
 
 | Commande | Session | Branche | État |
 |---|---|---|---|
+| La Grotte Napoléon | https://claude.ai/code/session_01Tg9JuSiaZ5CgT2Q31fZmzo | celle que la session a reçue (partie de la branche de travail) | Ouverte le 5 décembre 2026. Demande : un calendrier que le gérant remplit (types de séances) et une saisie date + heure pour bloquer un créneau quand une réservation vient de GetYourGuide ou d'un autre site. En cours. |
 
 ## Décisions prises
 

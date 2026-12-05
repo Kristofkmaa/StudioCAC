@@ -54,6 +54,34 @@
     decouverte: { id: 17438, page: "/produit/seance-grotte-napoleon-formule-decouverte/", adulte: 17446, enfant: 17446 }
   };
   let dispo = null, dispoErreur = false;
+  /* ---------- le mode essai (page Réserver seulement) : « ?essai » dans l'adresse l'allume pour la visite, « ?essai=non » l'éteint.
+     Les séances et les places viennent alors de notre programme (/api/seances, sur le même site) au lieu de l'ancien site, et la
+     réservation part à /api/reservations, sans paiement. Sans « ?essai », rien de tout cela ne joue. ---------- */
+  const ESSAI = (() => {
+    const v = new URLSearchParams(location.search).get("essai"); let garde = false;
+    try { if (v === "non") sessionStorage.removeItem("grotte-essai"); else if (v != null) sessionStorage.setItem("grotte-essai", "oui"); garde = sessionStorage.getItem("grotte-essai") === "oui"; } catch (e) {}
+    return !!$("panneau") && v !== "non" && (v != null || garde);
+  })();
+  let numeros = {};  /* "2027-04-15 720" -> le numéro de la séance, à renvoyer pour réserver */
+  /* même rangement que « dispo » : les places d'une séance sont communes à ses formules, et une séance n'est rangée que sous les formules qu'elle propose */
+  const lisSeances = recu => {
+    if (!Array.isArray(recu.seances)) throw 0;
+    const d = { complete: {}, decouverte: {} }; numeros = {};
+    for (const s of recu.seances) {
+      numeros[s.jour + " " + s.heure] = s.id;
+      for (const f of s.formules || []) if (d[f]) (d[f][s.jour] = d[f][s.jour] || {})[s.heure] = s.libres;
+    }
+    for (const f in recu.tarifs || {}) if (PRIX[f]) PRIX[f] = { adulte: recu.tarifs[f].adulte / 100, enfant: recu.tarifs[f].enfant / 100 };  /* les tarifs du serveur (en centimes) */
+    return d;
+  };
+  /* frais : sans passer par la mémoire du navigateur (après une réservation ou un refus) */
+  function chargeSeances(fin, frais) {
+    const a = auj();
+    fetch(`/api/seances?de=${iso(a)}&a=${iso(plus(a, 366))}`, frais ? { cache: "no-store" } : {})
+      .then(r => { if (!r.ok) throw 0; return r.json(); })
+      .then(r => { dispo = lisSeances(r); dispoErreur = false; fin(); })
+      .catch(() => { dispoErreur = true; fin(); });
+  }
   const lisDispo = recu => {
     const d = { complete: {}, decouverte: {} }, f = { 13049: "complete", 17438: "decouverte" };
     for (const r of recu.records || []) {
@@ -452,7 +480,7 @@
   }
 
   /* ---------- la réservation ---------- */
-  const etat = { ouvert: false, formule: "complete", jour: null, heure: null, adultes: 2, enfants: 0, petits: 0, paiement: "enligne", mois: null, fait: null, nom: "", tel: "", email: "", note: "", langueFilm: null };
+  const etat = { ouvert: false, formule: "complete", jour: null, heure: null, adultes: 2, enfants: 0, petits: 0, paiement: "enligne", mois: null, fait: null, nom: "", tel: "", email: "", note: "", langueFilm: null, faux: {}, erreur: null, envoi: false, essaiFait: null };
   /* la réservation se fait sur sa propre page (reserver.html) ; ailleurs, les boutons « Réserver » et les heures y mènent, avec la langue */
   const panneau = $("panneau"), enPage = !!panneau;
   function versReserver(o = {}) { const q = new URLSearchParams(o); q.set("lang", L); return "reserver.html?" + q; }
@@ -460,7 +488,7 @@
     Object.assign(etat, { fait: null }, o);
     /* comme sur l'ancien site : aucun jour choisi d'avance, les heures apparaissent une fois la date touchée */
     if (!etat.jour) etat.heure = null;
-    if (etat.heure != null && !HEURES[etat.formule].includes(etat.heure)) etat.formule = HEURES.complete.includes(etat.heure) ? "complete" : "decouverte";
+    if (!ESSAI && etat.heure != null && !HEURES[etat.formule].includes(etat.heure)) etat.formule = HEURES.complete.includes(etat.heure) ? "complete" : "decouverte";
     etat.mois = (etat.jour || iso(auj())).slice(0, 7); etat.langueFilm = etat.langueFilm || L;
     ouvreMenu(false);
     panneau.hidden = false; etat.ouvert = true; dessinePanneau();
@@ -480,6 +508,13 @@
   const nbPers = () => etat.adultes + etat.enfants + etat.petits;
   function dessinePanneau() {
     const c = $("rCorps");
+    if (ESSAI && etat.essaiFait) {
+      /* mode essai, réservation enregistrée : un mot ici, et tout le détail sur le billet */
+      c.innerHTML = `<div class="resa-ok essai-ok"><h2 class="ok-titre" id="rOk" tabindex="-1">${t("r-ok")}</h2><p class="ok-texte">${t("es-ok-texte")}</p>
+        <button type="button" class="btn creux" id="rAutre">${t("es-autre")}</button></div>`;
+      $("rAutre").onclick = () => { Object.assign(etat, { essaiFait: null, heure: null, erreur: null, faux: {} }); dessinePanneau(); panneau.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); };
+      dessineBillet(); return;
+    }
     if (etat.fait) {
       const r = etat.fait;
       /* la réservation faite : le même billet sur parchemin, complet */
@@ -498,10 +533,10 @@
     const radio = '<i class="rond-choix" aria-hidden="true"></i>';
     c.innerHTML = `
       <section class="chap"><header class="chap-tete"><span class="chap-num">I</span><h2>${t("r-ch-1")}</h2></header>
-        <div class="options" id="rFormule">${["complete", "decouverte"].map(f => `<button type="button" data-f="${f}" aria-pressed="${f === etat.formule}">${radio}<span class="opt-txt"><b>${t(f === "complete" ? "f-complete" : "f-decouverte")}</b><small>${t(f === "complete" ? "fo-c-sous" : "fo-d-sous")}</small></span><span class="opt-prix">${f === "complete" ? `${euros(48)}<small>${euros(30)} ${t("r-n-enfants")}</small>` : euros(15)}</span></button>`).join("")}</div>
+        <div class="options" id="rFormule">${["complete", "decouverte"].map(f => `<button type="button" data-f="${f}" aria-pressed="${f === etat.formule}">${radio}<span class="opt-txt"><b>${t(f === "complete" ? "f-complete" : "f-decouverte")}</b><small>${t(f === "complete" ? "fo-c-sous" : "fo-d-sous")}</small></span><span class="opt-prix">${f === "complete" ? `${euros(PRIX.complete.adulte)}<small>${euros(PRIX.complete.enfant)} ${t("r-n-enfants")}</small>` : euros(PRIX.decouverte.adulte)}</span></button>`).join("")}</div>
       </section>
       <section class="chap"><header class="chap-tete"><span class="chap-num">II</span><h2>${t("r-ch-2")}</h2></header>
-        <p class="cal-horaires">${t("r-horaires")} ${HEURES[etat.formule].map(heure).join(" · ")}</p>
+        ${ESSAI && !heuresFormule().length ? "" : `<p class="cal-horaires">${t("r-horaires")} ${heuresFormule().map(heure).join(" · ")}</p>`}
         <div class="calendrier">
           <div class="mois-nav"><button type="button" id="rMoisAv" aria-label="${t("r-mois-prec")}" ${etat.mois <= moisMin ? "disabled" : ""}><svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 1L1 8l7 7"/></svg></button><p>${moisAn(prem)}</p><button type="button" id="rMoisAp" aria-label="${t("r-mois-suiv")}" ${etat.mois >= moisMax ? "disabled" : ""}><svg width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 1l7 7-7 7"/></svg></button></div>
           <div class="jours-noms" aria-hidden="true">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span>${jourCourt(i)}</span>`).join("")}</div>
@@ -512,27 +547,47 @@
         <div class="heures-choix" id="rHeures">${hs.map(h => { const n = libres(etat.jour, h), p = passee(etat.jour, h); return `<button type="button" data-h="${h}" aria-pressed="${h === etat.heure}" ${n && !p ? "" : "disabled"}><b>${heure(h)}</b><span>${p ? "–" : n ? (n === 1 ? t("sea-place") : t("sea-places", n)) : t("sea-complet")}</span></button>`; }).join("")}</div>` : dispo && moisOuvert() ? `<p class="cal-invite">${t("r-choisir-date")}</p>` : ""}
       </section>
       <section class="chap"><header class="chap-tete"><span class="chap-num">III</span><h2>${t("r-ch-3")}</h2></header>
-        ${compteur("adultes", etat.formule === "complete" ? t("r-adultes") : t("r-personnes"), euros(etat.formule === "complete" ? 48 : 15))}
-        ${etat.formule === "complete" ? compteur("enfants", t("r-enfants"), euros(30)) : ""}
+        ${compteur("adultes", etat.formule === "complete" ? t("r-adultes") : t("r-personnes"), euros(PRIX[etat.formule].adulte))}
+        ${etat.formule === "complete" ? compteur("enfants", t("r-enfants"), euros(PRIX.complete.enfant)) : ""}
         ${compteur("petits", t("r-petits"), t("r-gratuit"))}
         ${reste != null ? `<p class="reste ${nbPers() > reste ? "alerte" : ""}">${nbPers() > reste ? t("r-trop", reste) : t("r-reste", reste)}</p>` : ""}
       </section>
-      <section class="chap"><header class="chap-tete"><span class="chap-num">IV</span><h2>${t("r-ch-4b")}</h2></header>
+      ${ESSAI ? `<section class="chap"><header class="chap-tete"><span class="chap-num">IV</span><h2>${t("r-ch-4")}</h2></header>
+        <div class="champs-ligne">${champEssai("nom", "r-nom", "text", "name", 'maxlength="80" autocapitalize="words"', true)}${champEssai("email", "r-email", "email", "email", 'maxlength="120" inputmode="email" autocapitalize="off" spellcheck="false"')}${champEssai("tel", "r-tel", "tel", "tel", 'maxlength="24" inputmode="tel"')}</div>
+        <p class="paiement-note">${t("es-note")}</p>
+        <p class="erreur" id="rErreur" role="alert">${etat.erreur ? t(...etat.erreur) : ""}</p>
+      </section>` : `<section class="chap"><header class="chap-tete"><span class="chap-num">IV</span><h2>${t("r-ch-4b")}</h2></header>
         <p class="paiement-note">${t("r-suite")}</p>
         <p class="paiement-note">${t("r-cgv")} <a href="cgv.html" target="_blank">${t("r-cgv-lien")}</a>.</p>
         <p class="erreur" id="rErreur" role="alert"></p>
-      </section>`;
+      </section>`}`;
     dessineBillet();
   }
   /* le billet sur parchemin, à côté : ce qui est choisi s’y écrit à mesure ; le total et le bouton en bas (et dans la barre du bas sur téléphone) */
   function dessineBillet() {
-    const vide = `<em>${t("r-a-choisir")}</em>`, pers = [etat.adultes && `${etat.adultes} ${t(etat.formule === "complete" ? "r-n-adultes" : "r-personnes").toLowerCase()}`, etat.enfants && `${etat.enfants} ${t("r-n-enfants")}`, etat.petits && `${etat.petits} ${t("r-n-petits")}`].filter(Boolean).join(", ");
+    const convives = (f, a, e, p) => [a && `${a} ${t(f === "complete" ? "r-n-adultes" : "r-personnes").toLowerCase()}`, e && `${e} ${t("r-n-enfants")}`, p && `${p} ${t("r-n-petits")}`].filter(Boolean).join(", ");
+    const mot = $("rNote"); if (mot) mot.hidden = true;
+    if (ESSAI && etat.essaiFait) {
+      /* mode essai : la confirmation, avec le total calculé par le serveur et la phrase qui dit ce qui est vrai (rien n'est payé) */
+      const f = etat.essaiFait, r = f.r;
+      $("rBillet").innerHTML = `<div><dt>${t("r-formule")}</dt><dd>${t(r.formule === "complete" ? "f-complete" : "f-decouverte")}</dd></div>
+      <div><dt>${t("r-jour")}</dt><dd>${jourLong(new Date(f.jour + "T00:00"))}</dd></div>
+      <div><dt>${t("r-heure")}</dt><dd>${heure(f.heure)}</dd></div>
+      <div><dt>${t("r-personnes")}</dt><dd>${convives(r.formule, r.adultes, r.enfants, r.petits)}</dd></div>
+      <div><dt>${t("r-nom")}</dt><dd>${esc(f.nom)}</dd></div>
+      <div><dt>${t("es-numero")}</dt><dd>${esc(r.id)}</dd></div>`;
+      $("rPied").innerHTML = `<div class="total"><small>${t("r-total")}</small><b id="rTotal">${euros(r.montant / 100)}</b></div>`;
+      $("rBarre").innerHTML = "";
+      if (mot) { mot.textContent = t("es-ok-phrase"); mot.hidden = false; }
+      return;
+    }
+    const vide = `<em>${t("r-a-choisir")}</em>`, pers = convives(etat.formule, etat.adultes, etat.enfants, etat.petits);
     $("rBillet").innerHTML = `<div><dt>${t("r-formule")}</dt><dd>${t(etat.formule === "complete" ? "f-complete" : "f-decouverte")}</dd></div>
       <div><dt>${t("r-jour")}</dt><dd>${etat.jour ? jourLong(new Date(etat.jour + "T00:00")) : vide}</dd></div>
       <div><dt>${t("r-heure")}</dt><dd>${etat.heure != null ? heure(etat.heure) : vide}</dd></div>
       <div><dt>${t("r-personnes")}</dt><dd>${pers || vide}</dd></div>
 `;
-    const bouton = id => `<button type="button" class="btn" id="${id}">${t("r-continuer")}</button>`;
+    const bouton = id => `<button type="button" class="btn" id="${id}"${ESSAI && etat.envoi ? " disabled" : ""}>${t(ESSAI ? (etat.envoi ? "es-envoi" : "r-valider") : "r-continuer")}</button>`;
     $("rPied").innerHTML = `<div class="total"><small>${t("r-total")}</small><b id="rTotal">${euros(total())}</b></div>${bouton("rValider")}`;
     $("rBarre").innerHTML = `<div class="total"><small>${t("r-total")}</small><b>${euros(total())}</b></div>${bouton("rValider2")}`;
     $("rValider").onclick = valider; $("rValider2").onclick = valider;
@@ -542,7 +597,12 @@
   /* le mois affiché a-t-il au moins une séance ? */
   const moisOuvert = () => Object.keys(dispo?.[etat.formule] || {}).some(j => j.startsWith(etat.mois) && heuresDe(etat.formule, j).some(h => !passee(j, h) && libres(j, h)));
   const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const compteur = (k, nom, prix) => `<div class="compteur"><span>${nom}<small>${prix}</small></span><div class="pas"><button type="button" data-moins="${k}" aria-label="−" ${etat[k] ? "" : "disabled"}>−</button><output aria-live="polite">${etat[k]}</output><button type="button" data-plus="${k}" aria-label="+" ${nbPers() >= PLACES ? "disabled" : ""}>+</button></div></div>`;
+  /* en essai : les heures de la formule sont celles des séances reçues ; on ne peut pas ajouter plus de convives qu'il ne reste de places */
+  const heuresFormule = () => ESSAI ? [...new Set(Object.values(dispo?.[etat.formule] || {}).flatMap(o => Object.keys(o).map(Number)))].sort((x, y) => x - y) : HEURES[etat.formule];
+  const maxPers = () => ESSAI && dispo && etat.jour && etat.heure != null ? libres(etat.jour, etat.heure) : PLACES;
+  /* un champ des coordonnées (mode essai) : souligné, son message juste dessous s'il est faux */
+  const champEssai = (k, cle, type, auto, plus, large) => `<label class="champ${large ? " large" : ""}${etat.faux[k] ? " faux" : ""}"><span>${t(cle)}</span><input type="${type}" name="${auto}" data-coord="${k}" autocomplete="${auto}" ${plus} required value="${esc(etat[k])}"${etat.faux[k] ? ` aria-invalid="true" aria-describedby="rFaux-${k}"` : ""}>${etat.faux[k] ? `<small class="champ-faux" id="rFaux-${k}">${t(etat.faux[k])}</small>` : ""}</label>`;
+  const compteur = (k, nom, prix) => `<div class="compteur"><span>${nom}<small>${prix}</small></span><div class="pas"><button type="button" data-moins="${k}" aria-label="−" ${etat[k] ? "" : "disabled"}>−</button><output aria-live="polite">${etat[k]}</output><button type="button" data-plus="${k}" aria-label="+" ${nbPers() >= maxPers() ? "disabled" : ""}>+</button></div></div>`;
   /* garder la place dans le panneau quand on le redessine */
   const redessine = () => { if (!etat.ouvert) return; const c = $("rCorps"), y = c.scrollTop, w = scrollY; dessinePanneau(); c.scrollTop = y; if (enPage) scrollTo(0, w); };
   if (enPage) $("rCorps").addEventListener("click", e => {
@@ -556,9 +616,59 @@
     else if (b.dataset.lf) etat.langueFilm = b.dataset.lf;
     else if (b.id === "rMoisAv" || b.id === "rMoisAp") { const [y, m] = etat.mois.split("-").map(Number), d = new Date(y, m - 1 + (b.id === "rMoisAp" ? 1 : -1), 1); etat.mois = iso(d).slice(0, 7); }
     else return;
+    if (ESSAI) etat.erreur = null;
     redessine();
   });
+  if (enPage && ESSAI) {
+    /* les coordonnées se gardent à mesure, sans redessiner (on ne perd pas le curseur) ; le message d'un champ s'efface dès qu'on le corrige */
+    $("rCorps").addEventListener("input", e => {
+      const k = e.target.dataset.coord; if (!k) return;
+      etat[k] = e.target.value;
+      if (etat.faux[k]) { delete etat.faux[k]; const l = e.target.closest(".champ"); l.classList.remove("faux"); l.querySelector(".champ-faux")?.remove(); e.target.removeAttribute("aria-invalid"); e.target.removeAttribute("aria-describedby"); }
+    });
+    $("rCorps").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.coord) { e.preventDefault(); valider(); } });
+    const b = $("essaiBandeau"); if (b) b.hidden = false;
+    if ($("essaiQuitter")) $("essaiQuitter").onclick = e => { e.preventDefault(); location.href = location.pathname + "?essai=non&lang=" + L; };
+  }
+  /* mode essai : la réservation part à notre programme, qui recompte les places et calcule le total ; aucun paiement */
+  function validerEssai() {
+    if (etat.envoi) return;
+    const dire = (k, n) => { etat.erreur = [k, n]; redessine(); $("rErreur").scrollIntoView({ block: "center", behavior: calme ? "auto" : "smooth" }); };
+    etat.erreur = null; etat.faux = {};
+    if (!etat.jour) return dire("r-err-jour");
+    if (etat.heure == null) return dire("r-err-heure");
+    if (!nbPers()) return dire("r-err-pers");
+    if (!etat.adultes) return dire("es-err-adulte");
+    const reste = libres(etat.jour, etat.heure); if (nbPers() > reste) return dire(reste > 1 ? "r-trop" : reste ? "es-une" : "es-complet", reste);
+    /* les mêmes règles que le serveur */
+    const nom = etat.nom.replace(/\s+/g, " ").trim(), email = etat.email.trim(), tel = etat.tel.replace(/\s+/g, " ").trim(), faux = {};
+    if (nom.length < 2 || nom.length > 80 || /[<>]/.test(nom)) faux.nom = "r-err-nom";
+    if (email.length > 120 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(email)) faux.email = "es-err-email";
+    if (tel.length > 24 || !/^\+?[0-9 .()\-]+$/.test(tel) || tel.replace(/\D/g, "").length < 6) faux.tel = "es-err-tel";
+    if (Object.keys(faux).length) { etat.faux = faux; redessine(); const x = $("rCorps").querySelector(".faux input"); if (x) { x.focus({ preventScroll: true }); x.closest(".champ").scrollIntoView({ block: "center", behavior: calme ? "auto" : "smooth" }); } return; }
+    const jour = etat.jour, h = etat.heure, formule = etat.formule;
+    /* formule découverte : un seul tarif, tout le monde est compté comme adulte (les moins de 7 ans restent gratuits) */
+    const envoi = { seance_id: numeros[jour + " " + h], formule, adultes: etat.adultes + (formule === "complete" ? 0 : etat.enfants), enfants: formule === "complete" ? etat.enfants : 0, petits: etat.petits, nom, email, telephone: tel, langue: L };
+    etat.envoi = true; dessineBillet();
+    fetch("/api/reservations", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(envoi) })
+      .then(r => r.json().catch(() => ({})).then(d => ({ code: r.status, d })))
+      .catch(() => ({ code: 0, d: {} }))
+      .then(({ code, d }) => {
+        etat.envoi = false;
+        if (code === 201 && d.reservation) {
+          etat.essaiFait = { r: d.reservation, jour, heure: h, nom };
+          dessinePanneau(); panneau.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); $("rOk").focus({ preventScroll: true });
+          chargeSeances(() => {}, true);  /* les places à jour pour une autre réservation */
+          return;
+        }
+        /* refusé : on dit pourquoi, et on relit les places */
+        const n = code === 409 && typeof d.libres === "number" ? d.libres : null;
+        const err = n != null ? [n > 1 ? "r-trop" : n ? "es-une" : "es-complet", n] : code === 404 || code === 409 ? ["es-err-seance"] : code === 400 ? ["es-err-donnees"] : ["es-err-serveur"];
+        chargeSeances(() => { if (etat.heure != null && !libres(etat.jour, etat.heure)) etat.heure = null; dire(...err); }, true);
+      });
+  }
   function valider() {
+    if (ESSAI) return validerEssai();
     const err = $("rErreur"), dire = k => { err.textContent = t(k); err.scrollIntoView({ block: "center", behavior: calme ? "auto" : "smooth" }); };
     if (!etat.jour) return dire("r-err-jour");
     if (etat.heure == null) return dire("r-err-heure");
@@ -582,9 +692,11 @@
     const q = new URLSearchParams(location.search), o = {};
     if (["complete", "decouverte"].includes(q.get("formule"))) o.formule = q.get("formule");
     if (/^\d{4}-\d\d-\d\d$/.test(q.get("jour") || "") && q.get("jour") >= iso(auj())) o.jour = q.get("jour");
-    if (toutes.includes(+q.get("heure"))) o.heure = +q.get("heure");
+    if (ESSAI ? /^\d{1,4}$/.test(q.get("heure") || "") : toutes.includes(+q.get("heure"))) o.heure = +q.get("heure");
     ouvrir(o);
-    chargeDispo(() => {
+    (ESSAI ? chargeSeances : chargeDispo)(() => {
+      /* en essai : une heure donnée dans l'adresse peut n'exister que pour l'autre formule */
+      if (ESSAI && dispo && etat.jour && etat.heure != null && !libres(etat.jour, etat.heure)) { const f = etat.formule === "complete" ? "decouverte" : "complete"; if (libres(etat.jour, etat.heure, f)) { etat.formule = f; if (f === "decouverte") { etat.adultes += etat.enfants; etat.enfants = 0; } } }
       if (dispo && !etat.jour && !moisOuvert()) { const prem = Object.keys(dispo[etat.formule]).filter(j => heuresDe(etat.formule, j).some(h => !passee(j, h) && libres(j, h))).sort()[0]; if (prem) etat.mois = prem.slice(0, 7); }
       if (etat.jour && etat.heure != null && !libres(etat.jour, etat.heure)) etat.heure = null;
       redessine();

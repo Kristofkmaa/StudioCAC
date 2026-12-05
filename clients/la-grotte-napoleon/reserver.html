@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#161411">
 <link rel="icon" href="images/couronne.png">
-<link rel="stylesheet" href="grotte.css?v=20261103n">
+<link rel="stylesheet" href="grotte.css?v=20261205b">
 </head>
 <body class="btq resa-ouv" data-titre="meta-reserver">
 <div class="maquette" data-t="bandeau">Maquette préparée par Saitora pour La Grotte Napoléon : à valider ensemble avant la mise en ligne.</div>
@@ -65,6 +65,7 @@
   <!-- la réservation en quatre étapes numérotées ; à côté, le billet sur parchemin se remplit à mesure (sur téléphone : après le formulaire, avec une barre du total en bas) -->
   <div class="page resa" id="resa">
     <header class="resa-tete entete-page">
+      <p class="essai-bandeau" id="essaiBandeau" hidden><span data-t="es-bandeau">Mode essai : nouveau système de réservation, sans paiement</span><a href="?essai=non" id="essaiQuitter" data-t="es-quitter">Quitter</a></p>
       <p class="eyebrow" data-t="e-seances">Réservation</p>
       <h2 id="t-reserver" data-t="r-page-titre">Réserver une séance</h2>
       <p class="intro" data-t="r-intro2"></p>
@@ -79,6 +80,7 @@
         <p class="billet-tete"><span id="t-billet" data-t="r-votre-billet">Votre billet</span></p>
         <dl id="rBillet"></dl>
         <div class="pied-panneau" id="rPied"></div>
+        <p class="note-papier" id="rNote" hidden></p>
       </div>
     </aside>
   </div>
@@ -106,7 +108,7 @@
   <a href="./#venir" data-t="barre-plan">Plan</a>
 </div>
 
-<script src="textes.js?v=20261103n"></script>
-<script src="grotte.js?v=20261103n"></script>
+<script src="textes.js?v=20261205b"></script>
+<script src="grotte.js?v=20261205b"></script>
 </body>
 </html>

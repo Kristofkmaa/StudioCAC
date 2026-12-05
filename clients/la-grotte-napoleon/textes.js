@@ -76,7 +76,9 @@ window.TEXTES = {
     "r-ok": "C’est noté", "r-ok-texte": "Voici votre billet. Une confirmation vous sera envoyée.",
     "r-ok-maquette": "Maquette : aucune réservation n’est encore envoyée.",
     "r-billet": "Billet", "r-billet-place": "Payé en ligne", "r-billet-sur": "À régler sur place",
-    "r-fermer": "Fermer", "r-mois-prec": "Mois précédent", "r-mois-suiv": "Mois suivant", "r-horaires": "Horaires :", "r-choisir-date": "Choisissez une date ci-dessus pour voir les heures disponibles.", "r-err-jour": "Choisissez un jour dans le calendrier."
+    "r-fermer": "Fermer", "r-mois-prec": "Mois précédent", "r-mois-suiv": "Mois suivant", "r-horaires": "Horaires :", "r-choisir-date": "Choisissez une date ci-dessus pour voir les heures disponibles.", "r-err-jour": "Choisissez un jour dans le calendrier.",
+    /* le mode essai de la page Réserver (?essai) : le nouveau système de réservation, sans paiement */
+    "es-bandeau": "Mode essai : nouveau système de réservation, sans paiement", "es-quitter": "Quitter", "es-note": "Mode essai : le paiement en ligne n’est pas encore branché. Vos places seront gardées 15 minutes et rien ne sera débité.", "es-envoi": "Envoi…", "es-numero": "Réservation n°", "es-ok-texte": "Le détail de votre réservation est sur le billet.", "es-ok-phrase": "Réservation d’essai enregistrée. Vos places sont gardées 15 minutes. Le paiement en ligne n’est pas encore branché : rien n’est débité.", "es-autre": "Faire une autre réservation", "es-err-adulte": "Il faut au moins un adulte.", "es-err-email": "Écrivez une adresse e-mail complète, par exemple nom@exemple.fr.", "es-err-tel": "Écrivez un numéro de téléphone : des chiffres, au moins six.", "es-une": "Il ne reste qu’une place à cette heure.", "es-complet": "Cette séance est maintenant complète. Choisissez une autre heure.", "es-err-seance": "Cette séance n’est plus proposée. Choisissez-en une autre.", "es-err-donnees": "La réservation n’a pas été acceptée. Vérifiez vos coordonnées, puis réessayez.", "es-err-serveur": "La réservation n’a pas pu être enregistrée. Réessayez dans un instant."
   },
 
   en: {
@@ -154,7 +156,9 @@ window.TEXTES = {
     "r-ok": "Booked", "r-ok-texte": "Here is your ticket. A confirmation will be sent to you.",
     "r-ok-maquette": "Mock-up: no booking is sent yet.",
     "r-billet": "Ticket", "r-billet-place": "Paid online", "r-billet-sur": "To pay on site",
-    "r-fermer": "Close", "r-mois-prec": "Previous month", "r-mois-suiv": "Next month", "r-horaires": "Times:", "r-choisir-date": "Choose a date above to see the available times.", "r-err-jour": "Choose a day in the calendar."
+    "r-fermer": "Close", "r-mois-prec": "Previous month", "r-mois-suiv": "Next month", "r-horaires": "Times:", "r-choisir-date": "Choose a date above to see the available times.", "r-err-jour": "Choose a day in the calendar.",
+    /* le mode essai de la page Réserver (?essai) : le nouveau système de réservation, sans paiement */
+    "es-bandeau": "Test mode: new booking system, no payment", "es-quitter": "Leave", "es-note": "Test mode: online payment is not connected yet. Your seats will be held for 15 minutes and nothing will be charged.", "es-envoi": "Sending…", "es-numero": "Booking no.", "es-ok-texte": "The details of your booking are on the ticket.", "es-ok-phrase": "Test booking saved. Your seats are held for 15 minutes. Online payment is not connected yet: nothing has been charged.", "es-autre": "Make another booking", "es-err-adulte": "At least one adult is needed.", "es-err-email": "Enter a full email address, for example name@example.com.", "es-err-tel": "Enter a phone number: digits, at least six.", "es-une": "Only one seat is left at this time.", "es-complet": "This show is now full. Choose another time.", "es-err-seance": "This show is no longer available. Choose another one.", "es-err-donnees": "The booking was not accepted. Check your details, then try again.", "es-err-serveur": "The booking could not be saved. Try again in a moment."
   },
 
   it: {
@@ -232,7 +236,9 @@ window.TEXTES = {
     "r-ok": "Prenotato", "r-ok-texte": "Ecco il vostro biglietto. Vi sarà inviata una conferma.",
     "r-ok-maquette": "Bozza: nessuna prenotazione viene ancora inviata.",
     "r-billet": "Biglietto", "r-billet-place": "Pagato online", "r-billet-sur": "Da pagare sul posto",
-    "r-fermer": "Chiudi", "r-mois-prec": "Mese precedente", "r-mois-suiv": "Mese successivo", "r-horaires": "Orari:", "r-choisir-date": "Scegliete una data qui sopra per vedere gli orari disponibili.", "r-err-jour": "Scegliete un giorno nel calendario."
+    "r-fermer": "Chiudi", "r-mois-prec": "Mese precedente", "r-mois-suiv": "Mese successivo", "r-horaires": "Orari:", "r-choisir-date": "Scegliete una data qui sopra per vedere gli orari disponibili.", "r-err-jour": "Scegliete un giorno nel calendario.",
+    /* le mode essai de la page Réserver (?essai) : le nouveau système de réservation, sans paiement */
+    "es-bandeau": "Modalità di prova: nuovo sistema di prenotazione, senza pagamento", "es-quitter": "Esci", "es-note": "Modalità di prova: il pagamento online non è ancora attivo. I vostri posti saranno tenuti per 15 minuti e nulla sarà addebitato.", "es-envoi": "Invio…", "es-numero": "Prenotazione n.", "es-ok-texte": "I dettagli della prenotazione sono sul biglietto.", "es-ok-phrase": "Prenotazione di prova registrata. I vostri posti sono tenuti per 15 minuti. Il pagamento online non è ancora attivo: nulla viene addebitato.", "es-autre": "Fare un’altra prenotazione", "es-err-adulte": "Serve almeno un adulto.", "es-err-email": "Scrivete un indirizzo e-mail completo, per esempio nome@esempio.it.", "es-err-tel": "Scrivete un numero di telefono: cifre, almeno sei.", "es-une": "Resta un solo posto a quest’ora.", "es-complet": "Questa proiezione è ora al completo. Scegliete un altro orario.", "es-err-seance": "Questa proiezione non è più disponibile. Sceglietene un’altra.", "es-err-donnees": "La prenotazione non è stata accettata. Controllate i vostri dati e riprovate.", "es-err-serveur": "Non è stato possibile registrare la prenotazione. Riprovate tra un istante."
   },
 
   de: {
@@ -310,7 +316,9 @@ window.TEXTES = {
     "r-ok": "Gebucht", "r-ok-texte": "Hier ist Ihr Ticket. Sie erhalten eine Bestätigung.",
     "r-ok-maquette": "Entwurf: Es wird noch keine Buchung versendet.",
     "r-billet": "Ticket", "r-billet-place": "Online bezahlt", "r-billet-sur": "Vor Ort zu bezahlen",
-    "r-fermer": "Schließen", "r-mois-prec": "Vorheriger Monat", "r-mois-suiv": "Nächster Monat", "r-horaires": "Uhrzeiten:", "r-choisir-date": "Wählen Sie oben ein Datum, um die freien Uhrzeiten zu sehen.", "r-err-jour": "Wählen Sie einen Tag im Kalender."
+    "r-fermer": "Schließen", "r-mois-prec": "Vorheriger Monat", "r-mois-suiv": "Nächster Monat", "r-horaires": "Uhrzeiten:", "r-choisir-date": "Wählen Sie oben ein Datum, um die freien Uhrzeiten zu sehen.", "r-err-jour": "Wählen Sie einen Tag im Kalender.",
+    /* le mode essai de la page Réserver (?essai) : le nouveau système de réservation, sans paiement */
+    "es-bandeau": "Testmodus: neues Buchungssystem, ohne Zahlung", "es-quitter": "Beenden", "es-note": "Testmodus: Die Online-Zahlung ist noch nicht eingerichtet. Ihre Plätze werden 15 Minuten freigehalten und es wird nichts abgebucht.", "es-envoi": "Wird gesendet…", "es-numero": "Buchung Nr.", "es-ok-texte": "Die Einzelheiten Ihrer Buchung stehen auf dem Ticket.", "es-ok-phrase": "Testbuchung gespeichert. Ihre Plätze werden 15 Minuten freigehalten. Die Online-Zahlung ist noch nicht eingerichtet: Es wird nichts abgebucht.", "es-autre": "Weitere Buchung vornehmen", "es-err-adulte": "Es muss mindestens ein Erwachsener dabei sein.", "es-err-email": "Geben Sie eine vollständige E-Mail-Adresse an, zum Beispiel name@beispiel.de.", "es-err-tel": "Geben Sie eine Telefonnummer an: Ziffern, mindestens sechs.", "es-une": "Zu dieser Uhrzeit ist nur noch ein Platz frei.", "es-complet": "Diese Vorstellung ist jetzt ausgebucht. Wählen Sie eine andere Uhrzeit.", "es-err-seance": "Diese Vorstellung wird nicht mehr angeboten. Wählen Sie eine andere.", "es-err-donnees": "Die Buchung wurde nicht angenommen. Prüfen Sie Ihre Angaben und versuchen Sie es erneut.", "es-err-serveur": "Die Buchung konnte nicht gespeichert werden. Versuchen Sie es gleich noch einmal."
   },
 
   es: {
@@ -388,7 +396,9 @@ window.TEXTES = {
     "r-ok": "Reservado", "r-ok-texte": "Aquí tiene su entrada. Le enviaremos una confirmación.",
     "r-ok-maquette": "Maqueta: todavía no se envía ninguna reserva.",
     "r-billet": "Entrada", "r-billet-place": "Pagado en línea", "r-billet-sur": "A pagar en el local",
-    "r-fermer": "Cerrar", "r-mois-prec": "Mes anterior", "r-mois-suiv": "Mes siguiente", "r-horaires": "Horarios:", "r-choisir-date": "Elija una fecha arriba para ver los horarios disponibles.", "r-err-jour": "Elija un día en el calendario."
+    "r-fermer": "Cerrar", "r-mois-prec": "Mes anterior", "r-mois-suiv": "Mes siguiente", "r-horaires": "Horarios:", "r-choisir-date": "Elija una fecha arriba para ver los horarios disponibles.", "r-err-jour": "Elija un día en el calendario.",
+    /* le mode essai de la page Réserver (?essai) : le nouveau système de réservation, sans paiement */
+    "es-bandeau": "Modo de prueba: nuevo sistema de reservas, sin pago", "es-quitter": "Salir", "es-note": "Modo de prueba: el pago en línea todavía no está activado. Sus plazas se guardarán 15 minutos y no se cobrará nada.", "es-envoi": "Enviando…", "es-numero": "Reserva n.º", "es-ok-texte": "Los detalles de su reserva están en la entrada.", "es-ok-phrase": "Reserva de prueba registrada. Sus plazas se guardan 15 minutos. El pago en línea todavía no está activado: no se cobra nada.", "es-autre": "Hacer otra reserva", "es-err-adulte": "Hace falta al menos un adulto.", "es-err-email": "Escriba una dirección de correo completa, por ejemplo nombre@ejemplo.es.", "es-err-tel": "Escriba un número de teléfono: cifras, al menos seis.", "es-une": "Solo queda una plaza a esta hora.", "es-complet": "Esta sesión ya está completa. Elija otra hora.", "es-err-seance": "Esta sesión ya no está disponible. Elija otra.", "es-err-donnees": "La reserva no ha sido aceptada. Compruebe sus datos y vuelva a intentarlo.", "es-err-serveur": "No se ha podido registrar la reserva. Vuelva a intentarlo en un momento."
   },
 
   co: {
@@ -466,7 +476,9 @@ window.TEXTES = {
     "r-ok": "Hè riservatu", "r-ok-texte": "Eccu u vostru bigliettu. Una cunferma vi serà mandata.",
     "r-ok-maquette": "Bozza : nisuna riservazione hè ancu mandata.",
     "r-billet": "Bigliettu", "r-billet-place": "Pagatu in linea", "r-billet-sur": "Da pagà in locu",
-    "r-fermer": "Chjode", "r-mois-prec": "Mese passatu", "r-mois-suiv": "Mese chì vene", "r-horaires": "Orarii :", "r-choisir-date": "Sciglite una data quì sopra per vede l’ore dispunibule.", "r-err-jour": "Sciglite un ghjornu in u calendariu."
+    "r-fermer": "Chjode", "r-mois-prec": "Mese passatu", "r-mois-suiv": "Mese chì vene", "r-horaires": "Orarii :", "r-choisir-date": "Sciglite una data quì sopra per vede l’ore dispunibule.", "r-err-jour": "Sciglite un ghjornu in u calendariu.",
+    /* le mode essai de la page Réserver (?essai) : le nouveau système de réservation, sans paiement */
+    "es-bandeau": "Modu di prova : sistema novu di riservazione, senza pagamentu", "es-quitter": "Esce", "es-note": "Modu di prova : u pagamentu in linea ùn hè ancu attivatu. E vostre piazze seranu tenute 15 minuti è nunda serà addebitatu.", "es-envoi": "Mandata…", "es-numero": "Riservazione n°", "es-ok-texte": "I dettagli di a vostra riservazione sò nant’à u bigliettu.", "es-ok-phrase": "Riservazione di prova arregistrata. E vostre piazze sò tenute 15 minuti. U pagamentu in linea ùn hè ancu attivatu : nunda hè addebitatu.", "es-autre": "Fà un’altra riservazione", "es-err-adulte": "Ci vole almenu un adultu.", "es-err-email": "Scrivite un indirizzu e-mail cumpletu, per esempiu nome@esempiu.fr.", "es-err-tel": "Scrivite un numeru di telefonu : cifre, almenu sei.", "es-une": "Ùn ferma chè una piazza à st’ora.", "es-complet": "Sta proiezzione hè avà cumpleta. Sceglite un’altra ora.", "es-err-seance": "Sta proiezzione ùn hè più pruposta. Sceglitene un’altra.", "es-err-donnees": "A riservazione ùn hè stata accettata. Verificate i vostri dati, po pruvate torna.", "es-err-serveur": "A riservazione ùn hè pussuta esse arregistrata. Pruvate torna da quì à un mumentu."
   }
 };
 /* le corse n'est pas connu de tous les navigateurs pour les dates : ses jours et ses mois */

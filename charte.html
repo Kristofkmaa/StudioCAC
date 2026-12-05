@@ -146,23 +146,45 @@ input[type=color]::-webkit-color-swatch{border:0;border-radius:3px}
 .side{position:sticky;top:88px;display:flex;flex-direction:column;gap:14px}
 .side .lbl{font-size:14px;color:var(--muted)}
 .mock{--c1:#1E4E6B;--c2:#F4F8FA;--c3:#E4572E;--tf:"Jost";--on-c3:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--c2);color:var(--c1);box-shadow:0 30px 60px -36px rgba(0,0,0,.35)}
-.mock .chrome{height:26px;background:var(--bg-alt);display:flex;align-items:center;gap:6px;padding-inline:12px}
-.mock .chrome i{width:9px;height:9px;border-radius:50%;background:var(--line-hi)}
-.mock .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1px solid color-mix(in srgb,var(--c1) 14%,transparent)}
-.mock .logo{display:flex;align-items:center;gap:10px;font:600 17px/1.1 var(--tf),var(--font);color:var(--c1);min-width:0}
-.mock .logo img{height:34px;width:auto;max-width:170px;object-fit:contain}
-.mock .nav{display:flex;gap:14px;font:13px var(--font);opacity:.75}
-.mock .hero{padding:30px 22px 26px}
-.mock h3{font:500 clamp(1.6rem,1.2rem + 1.4vw,2.3rem)/1.05 var(--tf),var(--font);letter-spacing:-.01em;color:var(--c1);max-width:16ch;overflow-wrap:anywhere}
-.mock p{font:15px/1.55 var(--font);margin-top:10px;opacity:.8;max-width:40ch}
-.mock .cta{display:inline-block;margin-top:18px;font:600 14px var(--font);padding:10px 16px;border-radius:4px;background:var(--c3);color:var(--on-c3)}
-.mock .band{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 22px 22px}
-.mock .band span{height:50px;border-radius:4px;background:color-mix(in srgb,var(--c1) 10%,var(--c2))}
-.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.sw{border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:13.5px}
-.sw span{display:block;height:40px}
-.sw p{padding:6px 10px;color:var(--muted)}
-.sw code{display:block;font:12.5px ui-monospace,monospace;color:var(--ink)}
+.mock .chrome{height:32px;background:var(--bg-alt);display:flex;align-items:center;gap:6px;padding-inline:12px}
+.mock .chrome i{width:9px;height:9px;border-radius:50%;background:var(--line-hi);flex:none}
+.mock .url{margin-left:10px;flex:1;max-width:280px;font:12px var(--font);color:var(--muted);background:var(--bg);border-radius:999px;padding:4px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mock .top{display:flex;align-items:center;gap:18px;padding:12px 22px;border-bottom:1px solid color-mix(in srgb,var(--c1) 12%,transparent)}
+.mock .logo{display:flex;align-items:center;gap:10px;margin-right:auto;font:600 17px/1.1 var(--tf),var(--font);color:var(--c1);min-width:0}
+.mock .logo img{height:32px;width:auto;max-width:170px;object-fit:contain}
+.mock .nav{display:flex;gap:16px;font:13px var(--font);opacity:.75}
+.mock .mini{flex:none;font:600 12.5px var(--font);padding:7px 13px;border-radius:999px;border:1px solid color-mix(in srgb,var(--c1) 35%,transparent)}
+.mock .hero{display:grid;grid-template-columns:1.35fr .65fr;gap:24px;align-items:center;padding:30px 22px 28px}
+.mock .tx{min-width:0}
+.mock .eye{display:flex;align-items:center;gap:8px;margin-bottom:12px;font:600 11.5px var(--font);letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.mock .eye::before{content:"";width:18px;height:2px;background:var(--c3)}
+.mock .eye:empty,.mock p:empty{display:none}
+.mock h3{font:500 clamp(1.45rem,1.1rem + 1.1vw,2rem)/1.08 var(--tf),var(--font);letter-spacing:-.01em;color:var(--c1);overflow-wrap:anywhere;text-wrap:balance}
+.mock p{font:14.5px/1.55 var(--font);margin-top:10px;opacity:.78;max-width:38ch}
+.mock .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.mock .cta,.mock .ghost{font:600 13.5px var(--font);padding:10px 16px;border-radius:4px;white-space:nowrap}
+.mock .cta{background:var(--c3);color:var(--on-c3)}
+.mock .ghost{border:1px solid color-mix(in srgb,var(--c1) 35%,transparent)}
+.mock .vis{position:relative;aspect-ratio:4/5;border-radius:6px;background:var(--c1);display:grid;place-items:center;overflow:hidden}
+.mock .vis::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:var(--c3)}
+.mock .vis b{font:500 clamp(3rem,2rem + 4vw,5rem)/1 var(--tf),var(--font);color:var(--c2)}
+.mock .vis img{width:58%;height:auto;display:block}
+.mock .band{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 22px 24px}
+.mock .band span{display:flex;flex-direction:column;gap:7px;min-height:76px;padding:12px;border-radius:6px;border:1px solid color-mix(in srgb,var(--c1) 14%,transparent);background:color-mix(in srgb,var(--c1) 4%,var(--c2));overflow:hidden}
+.mock .band small{font:600 11px var(--font);letter-spacing:.1em;opacity:.6}
+.mock .band b{font:500 15px/1.15 var(--tf),var(--font);overflow-wrap:anywhere}
+.mock .band i{display:block;height:4px;border-radius:2px;background:color-mix(in srgb,var(--c1) 14%,transparent)}
+.mock .band i.k{width:22px;background:var(--k,var(--c3))}
+.mock .band i:last-child{width:60%}
+.mock .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;background:var(--c1);color:var(--c2)}
+.mock .foot b{font:500 16px var(--tf),var(--font);overflow-wrap:anywhere}
+.mock .foot span{flex:none;font:600 12.5px var(--font);padding:8px 12px;border-radius:4px;background:var(--c3);color:var(--on-c3)}
+.swatches{display:flex;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.sw{flex:1;min-width:0;padding:28px 12px 10px;font-size:13.5px}
+.sw b{display:block;font-weight:500}
+.sw code{font:12.5px ui-monospace,monospace;opacity:.8}
+.side .ty{display:flex;align-items:baseline;gap:12px;font-size:14.5px;color:var(--muted)}
+.side .ty b{font-size:1.9rem;font-weight:500;line-height:1;color:var(--ink)}
 .side .next{font-size:14.5px;color:var(--muted)}
 
 /* la charte terminée */
@@ -389,9 +411,6 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
 .font b{overflow-wrap:anywhere;font-size:1.6rem}
 .font small{color:inherit;opacity:.72}
 .font[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
-.mock .band span{height:auto;min-height:56px;padding:10px;display:flex;flex-direction:column;gap:7px;overflow:hidden}
-.mock .band i{display:block;width:22px;height:4px;border-radius:2px;background:var(--c3)}
-.mock .band b{font:500 12.5px/1.2 var(--font);overflow-wrap:anywhere}
 .work>*{min-width:0}
 .try{grid-template-columns:minmax(0,1fr)}
 .try>canvas{display:block;width:100%;height:auto}
@@ -415,12 +434,15 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
   body[data-step="2"] .side,body[data-step="3"] .side,body[data-step="4"] .side{order:-1;position:sticky;top:68px;z-index:4;background:var(--bg);padding-block:8px;margin-bottom:-8px}
   body[data-step="2"] .side>:not(.mock),body[data-step="3"] .side>:not(.mock),body[data-step="4"] .side>:not(.mock){display:none}
   body[data-step="2"] .mock,body[data-step="3"] .mock,body[data-step="4"] .mock{box-shadow:none}
-  body[data-step="2"] .mock :is(.chrome,.band,p),body[data-step="3"] .mock :is(.chrome,.band,p),body[data-step="4"] .mock :is(.chrome,.band,p){display:none}
+  body[data-step="2"] .mock :is(.chrome,.band,.foot,.eye,.vis,.ghost,.mini,p),body[data-step="3"] .mock :is(.chrome,.band,.foot,.eye,.vis,.ghost,.mini,p),body[data-step="4"] .mock :is(.chrome,.band,.foot,.eye,.vis,.ghost,.mini,p){display:none}
   body[data-step="2"] .mock .top,body[data-step="3"] .mock .top,body[data-step="4"] .mock .top{padding:7px 14px}
   body[data-step="2"] .mock .logo img,body[data-step="3"] .mock .logo img,body[data-step="4"] .mock .logo img{height:22px}
   body[data-step="2"] .mock .hero,body[data-step="3"] .mock .hero,body[data-step="4"] .mock .hero{padding:10px 14px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
   body[data-step="2"] .mock h3,body[data-step="3"] .mock h3,body[data-step="4"] .mock h3{font-size:1.3rem}
   body[data-step="2"] .mock .cta,body[data-step="3"] .mock .cta,body[data-step="4"] .mock .cta{margin-top:0;padding:8px 12px;flex:none}
+  :is(body[data-step="2"],body[data-step="3"],body[data-step="4"]) .mock .tx{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%}
+  :is(body[data-step="2"],body[data-step="3"],body[data-step="4"]) .mock .btns{margin-top:0;flex:none}
+  :is(body[data-step="2"],body[data-step="3"],body[data-step="4"]) .mock .hero{grid-template-columns:1fr}
   #tryHome{position:sticky;top:68px;z-index:4;background:var(--bg);padding-block:8px;margin-block:-8px}
   #tryHome .lbl,#tryHome figcaption{display:none}
   #tryHome .t-small,#tryHome .t-dark{height:44px}
@@ -429,6 +451,12 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
   #tryHome .try>canvas,#tryHome .tests{max-width:none}
 }
 @media (max-width:520px){
+  .mock .mini{display:none}
+  .mock .hero{grid-template-columns:1fr .5fr;gap:14px;padding:22px 16px}
+  .mock .band{padding:0 16px 18px;gap:8px}
+  .mock .band span{padding:9px;min-height:64px}
+  .mock .band b{font-size:13px}
+  .mock .top,.mock .foot{padding-inline:16px}
   .pals{grid-template-columns:repeat(3,1fr)}
   .role .rt{height:92px;padding:8px 9px}
   .role .rt .pen{display:none}
@@ -609,12 +637,17 @@ figcaption b{display:block;color:var(--ink);font-weight:500;font-size:15px}
     <aside class="side" id="side" aria-label="Aperçu de votre site">
       <p class="lbl">Votre site, avec votre charte</p>
       <div class="mock" id="mock" aria-hidden="true">
-        <div class="chrome"><i></i><i></i><i></i></div>
-        <div class="top"><span class="logo" id="mLogo">Votre commerce</span><span class="nav"><span>Accueil</span><span>Infos</span><span>Contact</span></span></div>
-        <div class="hero"><h3 id="mTitle">Votre commerce</h3><p id="mText">Une phrase qui vous résume, ce que vous faites et pour qui.</p><span class="cta">Nous contacter</span></div>
-        <div class="band" id="mBand"><span></span><span></span><span></span></div>
+        <div class="chrome"><i></i><i></i><i></i><span class="url" id="mUrl"></span></div>
+        <div class="top"><span class="logo" id="mLogo">Votre commerce</span><span class="nav"><span>Accueil</span><span>Nos services</span><span>Contact</span></span><span class="mini">Nous contacter</span></div>
+        <div class="hero">
+          <div class="tx"><span class="eye" id="mEye"></span><h3 id="mTitle">Votre commerce</h3><p id="mText"></p><span class="btns"><span class="cta">Nous contacter</span><span class="ghost">En savoir plus</span></span></div>
+          <div class="vis" id="mVis"></div>
+        </div>
+        <div class="band" id="mBand"></div>
+        <div class="foot"><b id="mFoot"></b><span>Nous contacter</span></div>
       </div>
       <div class="swatches" id="swatches"></div>
+      <p class="ty" id="mType"></p>
       <p class="next"><button type="button" class="linkish" data-go="6">Voir ma charte complète</button> : versions du logo, codes des couleurs, interdits, applications.</p>
     </aside>
   </div>
@@ -1118,12 +1151,20 @@ function render(){
   const m = $("mock").style, img = logoImage();
   m.setProperty("--c1", d.principale); m.setProperty("--c2", d.fond); m.setProperty("--c3", d.boutons); m.setProperty("--tf", `"${f[2]}"`); m.setProperty("--on-c3", on3);
   $("mLogo").innerHTML = img ? `<img src="${img}" alt="">` : esc(d.nom || "Votre commerce");
-  $("mTitle").textContent = d.nom || "Votre commerce";
-  $("mText").textContent = d.phrase || "Une phrase qui vous résume, ce que vous faites et pour qui.";
-  const ba = activities(), bc = actColors();
-  $("mBand").innerHTML = (ba.length ? ba : ["", "", ""]).map((a, i) => `<span>${a ? `<i${state.multi ? ` style="background:${bc[i]}"` : ""}></i><b>${esc(a)}</b>` : ""}</span>`).join("");
+  const ba = activities(), bc = actColors(), nom = d.nom || "Votre commerce";
+  $("mUrl").textContent = d.nom ? `${slug()}.fr` : "votre-commerce.fr";
+  $("mEye").textContent = state.trade && state.trade !== "Autre" ? state.trade : "";
+  // le grand titre est la phrase du commerce (le nom est déjà dans l'en-tête)
+  $("mTitle").textContent = d.phrase || nom;
+  $("mText").textContent = d.phrase ? (ba.length ? ba.join(", ") + "." : "") : "Une phrase qui vous résume : ce que vous faites, et pour qui.";
+  let sym = "";
+  if (state.logoMode === "creer" && state.shape !== "aucun") { const cv = document.createElement("canvas"); cv.width = cv.height = 240; drawLogo(cv, { symbol: true, v: "blanc" }); sym = cv.toDataURL("image/png"); }
+  $("mVis").innerHTML = sym ? `<img src="${sym}" alt="">` : `<b>${esc((nom.match(/[A-Za-zÀ-ÿ0-9]/) || ["V"])[0].toUpperCase())}</b>`;
+  $("mBand").innerHTML = (ba.length ? ba : ["", "", ""]).map((a, i) => `<span${state.multi && a ? ` style="--k:${bc[i]}"` : ""}><i class="k"></i>${a ? `<b>${esc(a)}</b>` : "<i></i>"}<i></i></span>`).join("");
   $("mBand").style.gridTemplateColumns = `repeat(${ba.length || 3},1fr)`;
-  $("swatches").innerHTML = [["Principale", d.principale], ["Fond", d.fond], ["Boutons", d.boutons]].map(([n, h]) => `<div class="sw"><span style="background:${h}"></span><p>${n}<code>${h}</code></p></div>`).join("");
+  $("mFoot").textContent = nom;
+  $("swatches").innerHTML = [["Principale", d.principale], ["Fond", d.fond], ["Boutons", d.boutons]].map(([n, h]) => `<div class="sw" style="background:${h};color:${onColor(h)}"><b>${n}</b><code>${h}</code></div>`).join("");
+  $("mType").innerHTML = `<b style="font-family:'${f[2]}',var(--font)">Aa</b><span>Titres en ${f[2]}${f[2] === "Jost" ? ", comme le texte" : ", texte en Jost"}</span>`;
 
   if (step === 6) charter(d);
   if (!LECTURE) try { localStorage.setItem(KEY, JSON.stringify({ ...d, quand: Date.now() })); } catch (_) {}

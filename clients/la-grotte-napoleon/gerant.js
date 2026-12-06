@@ -1,5 +1,6 @@
 /* Calendrier du gérant de La Grotte Napoléon, branché sur notre propre programme (serveur/worker.js, adresses /api/gestion/…).
    La page lit les séances et les réservations, bloque des places pour les ventes venues d'ailleurs, annule, crée et modifie les séances.
+   Une réservation payée par Stripe s'annule avec son remboursement (c'est le serveur qui le demande à Stripe, la page n'a aucune clé).
    Aucun mot de passe ni clé ici : la connexion se fait devant la page, par Cloudflare Access. Si elle a expiré, la page le dit. */
 (() => {
   "use strict";
@@ -64,7 +65,7 @@
     if ((r.headers.get("Content-Type") || "").includes("json")) { try { d = await r.json(); } catch (e) {} }
     if (r.status === 503 && !(d && /base de données/.test(d.erreur || ""))) throw new Error("La connexion du gérant n’est pas encore réglée sur ce site.");
     if (!d || typeof d !== "object") throw new Error(r.status >= 500 ? `Le serveur a eu un problème (${r.status}). Réessayez dans un instant.` : EXPIRE);
-    if (!r.ok) throw Object.assign(new Error(d.erreur ? String(d.erreur) : `Le serveur a répondu par une erreur (${r.status}).`), { status: r.status });
+    if (!r.ok) throw Object.assign(new Error(d.erreur ? String(d.erreur) : `Le serveur a répondu par une erreur (${r.status}).`), { status: r.status, stripe: d.stripe || null });
     return d;
   }
   async function charge() {
@@ -100,10 +101,12 @@
   const total = r => r.adultes + r.enfants + r.petits;
   const nomFormules = s => CLES.filter(k => s.formules.includes(k)).map(k => FORMULES[k].court).join(" et ").replace(" et D", " et d");
   const quand = s => `le ${jourLong(s.jour)} à ${heure(s.heure)}`;
+  const sansPlace = r => r.alerte === "payee-sans-place";
   function statut(r) {
     if (r.statut === "payee") return "Payée";
     if (r.statut === "bloquee") return "Bloqué";
-    if (r.statut === "annulee") return "Annulée";
+    if (sansPlace(r)) return "Payée sans place : à rembourser";
+    if (r.statut === "annulee") return r.rembourse != null ? "Annulée et remboursée" : "Annulée";
     return r.active ? "Paiement en cours" : "Panier abandonné";
   }
   function moisMontres() {
@@ -143,12 +146,38 @@
   }
   function annule(id) {
     const s = (seances || []).find(x => x.reservations.some(r => r.id === id)), r = s && s.reservations.find(x => x.id === id); if (!r) return;
-    const paye = r.statut === "payee" ? "\n\nElle est payée : le remboursement n’est pas fait par cette page, il reste à faire à part." : "";
-    if (!confirm(`Annuler la réservation de ${r.nom || "ce client"} (${personnes(total(r))}) ${quand(s)} ?${paye}`)) return;
+    const qui = r.nom || "ce client", somme = euros(r.paye ?? r.montant);
+    /* payée sans place : la réservation est déjà annulée, il ne reste qu'à rendre l'argent */
+    if (sansPlace(r)) {
+      if (!confirm(`Rembourser ${somme} à ${qui} ?\n\nSon paiement est arrivé alors que ses places n’étaient plus gardées, et il n’en restait plus assez. Le remboursement part tout de suite chez Stripe, sur sa carte.`)) return;
+      return fais("Remboursement en cours…", async () => {
+        const d = await rembourse(id);
+        return d.rembourse ? `C’est remboursé : ${euros(d.rembourse)} rendus à ${qui}.` : `C’est noté : Stripe avait déjà remboursé ${qui}.`;
+      });
+    }
+    /* payée par Stripe : annuler, c'est aussi rembourser */
+    if (r.statut === "payee" && r.remboursable) {
+      if (!confirm(`Annuler la réservation de ${qui} (${personnes(total(r))}) ${quand(s)} ET LUI REMBOURSER ${somme} ?\n\nLe remboursement part tout de suite chez Stripe, sur sa carte. Il ne peut pas être repris.`)) return;
+      return fais("Annulation et remboursement en cours…", async () => {
+        const d = await rembourse(id);
+        return `C’est annulé${d.rembourse ? ` et remboursé : ${euros(d.rembourse)} rendus à ${qui},` : " (Stripe avait déjà remboursé) :"} ${places(total(r))} de nouveau en vente ${quand(s)}.`;
+      });
+    }
+    const paye = r.statut === "payee" ? "\n\nElle est payée, mais pas par le paiement en ligne de ce site : le remboursement n’est pas fait par cette page, il reste à faire à part." : "";
+    if (!confirm(`Annuler la réservation de ${qui} (${personnes(total(r))}) ${quand(s)} ?${paye}`)) return;
     fais("Annulation en cours…", async () => {
       await appel("POST", `/gestion/reservations/${id}/annuler`);
       return `C’est annulé : ${places(total(r))} de nouveau en vente ${quand(s)}.`;
     });
+  }
+  /* demande au serveur d'annuler en remboursant. Si Stripe répond que le paiement est déjà remboursé (fait à la main dans Stripe),
+     on propose d'annuler sans nouveau remboursement ; pour toute autre erreur, rien n'est annulé et le message de Stripe s'affiche. */
+  async function rembourse(id) {
+    try { return await appel("POST", `/gestion/reservations/${id}/annuler`); }
+    catch (e) {
+      if (e.stripe !== "charge_already_refunded" || !confirm("Stripe répond que ce paiement est déjà remboursé.\n\nAnnuler la réservation sans nouveau remboursement ?")) throw e;
+      return appel("POST", `/gestion/reservations/${id}/annuler`, { sans_remboursement: true });
+    }
   }
   function enregistre() {
     const s = seance(etat.seance); if (!s || !modif) return;
@@ -228,9 +257,13 @@
     const contact = [r.telephone, r.email].filter(Boolean).map(esc).join(" · ");
     return `<li class="${r.active ? "" : "passe"}"><span><b>${esc(r.nom || "Sans nom")} · ${personnes(total(r))}</b>
       <small>${ou} · ${esc(FORMULES[r.formule]?.nom || "Sans formule")} · ${statut(r)} · ${esc(ORIGINES[r.origine] || r.origine)}</small>
-      <small class="fin">${detail}${r.montant ? " · " + euros(r.montant) : ""}${contact ? " · " + contact : ""}</small></span>
-      ${r.active ? `<button type="button" class="retirer" data-annuler="${r.id}" aria-label="Annuler la réservation de ${esc(r.nom || "ce client")}">Annuler</button>` : ""}</li>`;
+      <small class="fin">${detail}${r.montant ? " · " + euros(r.montant) : ""}${argent(r)}${contact ? " · " + contact : ""}</small></span>
+      ${r.active ? `<button type="button" class="retirer" data-annuler="${r.id}" aria-label="Annuler${r.statut === "payee" && r.remboursable ? " et rembourser" : ""} la réservation de ${esc(r.nom || "ce client")}">${r.statut === "payee" && r.remboursable ? "Annuler et rembourser" : "Annuler"}</button>`
+        : sansPlace(r) ? `<button type="button" class="retirer" data-annuler="${r.id}" aria-label="Rembourser ${esc(r.nom || "ce client")}">Rembourser</button>` : ""}</li>`;
   }
+
+  /* ce que Stripe a encaissé et ce qui a été rendu, en clair */
+  const argent = r => (r.paye != null ? ` · payé en ligne ${euros(r.paye)}` : "") + (r.rembourse != null ? ` · remboursé ${euros(r.rembourse)}` : "");
 
   function rendCase(j, auj) {
     const ss = duJour(j), n = Number(j.slice(8)), cls = [j === auj ? "auj" : "", j < auj ? "avant" : ""];
@@ -318,6 +351,7 @@
     const s = seance(etat.seance);
     const resas = ss.flatMap(x => x.reservations.map(r => ({ r, s: x })));
     const vives = resas.filter(x => x.r.active), mortes = resas.filter(x => !x.r.active);
+    const aRendre = seances.flatMap(x => x.reservations.filter(sansPlace).map(r => ({ r, s: x })));
     const blocages = seances.filter(x => x.jour >= auj).flatMap(x => x.reservations.filter(r => r.statut === "bloquee").map(r => ({ r, s: x })));
     app.innerHTML = `
       <h1>Le calendrier du gérant</h1>
@@ -326,6 +360,10 @@
         ${message ? `<p class="msg ${message.ok ? "ok" : "non"}" role="${message.ok ? "status" : "alert"}"><span>${esc(message.texte)}</span><button type="button" data-a="ferme" aria-label="Fermer ce message">×</button></p>` : ""}
         ${occupe ? `<p class="charge" role="status">${esc(occupe)}</p>` : ""}
       </div>
+      ${aRendre.length ? `<section class="chap" id="a-rendre"><header class="chap-tete"><span class="chap-num">!</span><h2>À rembourser</h2></header>
+        <p class="msg non" role="alert"><span>${aRendre.length > 1 ? `${aRendre.length} clients ont payé` : "Un client a payé"} alors que ${aRendre.length > 1 ? "leurs" : "ses"} places n’étaient plus gardées, et il n’en restait plus assez à la séance. ${aRendre.length > 1 ? "Ils n’ont" : "Il n’a"} pas de place : remboursez${aRendre.length > 1 ? "-les" : "-le"}, ou appelez${aRendre.length > 1 ? "-les" : "-le"} d’abord pour proposer une autre séance.</span></p>
+        <ul class="liste">${aRendre.map(x => ligne(x.r, x.s, true)).join("")}</ul>
+      </section>` : ""}
       <div class="plan">
         <div class="gauche">
           <section class="chap"><header class="chap-tete"><span class="chap-num">I</span><h2>Le jour</h2></header>

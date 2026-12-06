@@ -299,7 +299,8 @@ async function stripe(env, url, methode, chemin, corps, cle) {
     const code = d && d.error && typeof d.error.code === "string" ? d.error.code.slice(0, 60) : "";
     const type = d && d.error && typeof d.error.type === "string" ? d.error.type.slice(0, 40) : "";
     const texte = d && d.error && typeof d.error.message === "string" ? d.error.message.replace(/\b[rs]k_[A-Za-z0-9_*]+/g, "…").slice(0, 300) : "";
-    throw new ErreurStripe(`Stripe a répondu ${r.status} ${type} ${code}`.trim(), code, texte);
+    // 401 / 403 : la clé est mauvaise ou il lui manque une autorisation ; le message de Stripe dit laquelle, on le garde pour le journal.
+    throw new ErreurStripe(`Stripe a répondu ${r.status} ${type} ${code}`.trim() + (r.status === 401 || r.status === 403 ? " : " + texte : ""), code, texte);
   }
   return d;
 }

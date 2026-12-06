@@ -376,7 +376,7 @@
         ${commandable ? `<div class="option"><p class="libelle">${t("p-quantite")}</p><div class="pas quantite"><button type="button" data-q="-1" aria-label="−" ${choix.q <= 1 ? "disabled" : ""}>−</button><output>${choix.q}</output><button type="button" data-q="1" aria-label="+" ${choix.q >= 20 ? "disabled" : ""}>+</button></div></div>
           <button type="button" class="btn lg ajouter" id="ajouter">${t("p-ajouter")} · ${euros(p.prix * choix.q)}</button>`
         : p.epuise ? `<button type="button" class="btn lg ajouter" disabled>${t("p-epuise")}</button>`
-        : `<p class="note">${t("p-prix-boutique-t")}</p><a class="btn lg ajouter" href="mailto:grotte@lagrottenapoleon.fr?subject=${encodeURIComponent("Boutique : " + p.nom)}">${t("btq-demander")}</a>`}
+        : `<p class="note">${t("p-prix-boutique-t")}</p><a class="btn lg ajouter" href="mailto:grotte@napoleon1769.corsica?subject=${encodeURIComponent("Boutique : " + p.nom)}">${t("btq-demander")}</a>`}
         <ul class="assurances"><li>${t("p-retrait")}</li><li>${t("p-paiement")}</li></ul>
       </div>`;
     const aussi = $("aussi");

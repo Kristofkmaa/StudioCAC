@@ -50,14 +50,10 @@ async function libres(id) {
 }
 
 async function nettoyer(base = URL_ESSAI) {
-  const appelIci = appel;
-  {
-    // (les appels de cette fonction vont au serveur « base »)
-  }
-  return nettoyerSur(base, appelIci);
+  const versBase = appel;
+  return nettoyerSur((m, c, corps) => versBase(m, c, corps, { base }));
 }
-async function nettoyerSur(base, appelIci) {
-  const appel = (m, c, corps) => appelIci(m, c, corps, { base });
+async function nettoyerSur(appel) {
   for (const [de, a] of [[DE, A], [AUJOURDHUI, AUJOURDHUI]]) {
     const r = await appel("GET", `/api/gestion/periode?de=${de}&a=${a}`);
     if (r.code !== 200) throw new Error("Lecture de la gestion impossible : " + JSON.stringify(r.d));
@@ -417,8 +413,8 @@ async function essaiPaiement() {
     const C2 = r.d;
 
     titre("15. Webhook : paiement confirmé, signatures refusées, doublons");
-    const sA = faux.session((await ap("GET", "/api/gestion/periode?de=" + DE + "&a=" + A), r = await res({ seance_id: s3, adultes: 2 }), r.d.session));
-    const A3 = r.d.reservation;
+    r = await res({ seance_id: s3, adultes: 2 });
+    const A3 = r.d.reservation, sA = faux.session(r.d.session);
     const poster = (corps, entetes) => fetch(base + "/api/stripe/webhook", { method: "POST", headers: { "Content-Type": "application/json", ...entetes }, body: corps }).then(async (x) => ({ code: x.status, d: await x.json().catch(() => null) }));
     faux.payer(sA);
     const corpsA = JSON.stringify({ id: "evt_essai_A", object: "event", type: "checkout.session.completed", data: { object: { ...sA, url: null } } });

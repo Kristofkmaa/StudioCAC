@@ -4,7 +4,10 @@
 
    Public :
      GET  /api/seances?de=AAAA-MM-JJ&a=AAAA-MM-JJ   séances ouvertes et places libres
-     POST /api/reservations                         réservation « attente » (15 minutes pour payer)
+     POST /api/reservations                         réservation « attente » ; avec Stripe : renvoie l'adresse de la page de paiement
+     GET  /api/reservations/etat?session=cs_…       pour la page de retour du paiement : statut, séance, montant (aucun nom)
+     POST /api/reservations/abandon                 le client a quitté la page de paiement : ses places sont rendues tout de suite
+     POST /api/stripe/webhook                       Stripe annonce un paiement ou une session expirée (signature vérifiée)
    Gérant (protégé par Cloudflare Access, voir accesGerant) :
      GET    /api/gestion/periode?de=…&a=…           séances et réservations, avec les noms
      POST   /api/gestion/seances                    créer des séances en série
@@ -12,9 +15,17 @@
      DELETE /api/gestion/seances/<id>               supprimer (refusé s'il reste des réservations actives)
      POST   /api/gestion/blocages                   bloquer des places (ou toute la séance)
      DELETE /api/gestion/blocages/<id>              retirer un blocage
-     POST   /api/gestion/reservations/<id>/annuler  annuler une réservation
+     POST   /api/gestion/reservations/<id>/annuler  annuler une réservation ; payée par Stripe : la rembourse d'abord
+                                                    (corps facultatif { "sans_remboursement": true } pour ne pas rembourser)
 
-   Aucune clé dans ce fichier : les secrets se rangent dans Cloudflare (« Variables and Secrets »). */
+   Le paiement (Stripe Checkout, page de paiement chez Stripe) ne s'allume que si le secret STRIPE_CLE existe.
+   Sans lui, rien ne change : la réservation reste « attente » 15 minutes et la réponse dit "paiement": "a-brancher".
+     STRIPE_CLE      clé secrète ou, mieux, clé limitée du compte Stripe du client (sk_… ou rk_…)
+     STRIPE_WEBHOOK  secret de signature du point de contact webhook (whsec_…)
+     STRIPE_API      essai local seulement : adresse d'un faux Stripe (ignorée hors de localhost avec ESSAI_LOCAL = "oui")
+
+   Aucune clé dans ce fichier : les secrets se rangent dans Cloudflare (« Variables and Secrets », type « Secret »).
+   Aucune clé non plus dans les réponses, les journaux ou les messages d'erreur. */
 
 // ---------- réglages ----------
 const TARIFS = {                       // en centimes
@@ -24,7 +35,32 @@ const TARIFS = {                       // en centimes
 const FORMULES = ["complete", "decouverte"];
 const ORIGINES = ["site", "getyourguide", "booking", "viator", "tripadvisor", "telephone", "sur-place", "groupe", "autre"];
 const LANGUES = ["fr", "en", "it", "de", "es", "co"];
-const ATTENTE_S = 15 * 60;             // durée d'un panier en cours de paiement
+const ATTENTE_S = 15 * 60;             // durée d'un panier en cours de paiement (sans Stripe)
+/* Avec Stripe : une session de paiement ne peut pas expirer avant 30 minutes (documentation Stripe, « expires_at » :
+   « anywhere from 30 minutes to 24 hours after Checkout Session creation »). On demande 31 minutes et non 30 tout juste :
+   Stripe compte à partir du moment où IL reçoit la demande, un peu après notre horloge ; à 30 minutes pile on risquerait
+   d'être refusé pour quelques dixièmes de seconde. Les places restent gardées 5 minutes de plus que la session,
+   pour qu'un paiement fait à la dernière seconde trouve encore ses places. */
+const STRIPE_SESSION_S = 31 * 60;
+const ATTENTE_STRIPE_S = STRIPE_SESSION_S + 5 * 60;
+const STRIPE_VRAI = "https://api.stripe.com";
+const STRIPE_DELAI_MS = 12000;         // au-delà, on considère que Stripe ne répond pas
+const TOLERANCE_WEBHOOK_S = 5 * 60;    // âge maximal d'un message signé par Stripe (valeur par défaut de leurs bibliothèques)
+const CORPS_WEBHOOK = 256 * 1024;
+/* Où Stripe renvoie le client après le paiement. Tant que seul le mode essai de la page Réserver utilise ce programme,
+   l'adresse garde « essai » ; le jour où la page normale y passe, mettre "" ici et rien d'autre ne change. */
+const RETOUR_ESSAI = "essai&";
+const PAGE_RETOUR = "/reserver";
+/* Langues de la page de paiement Stripe : le corse n'existe pas chez Stripe, on y met le français. */
+const LANGUE_STRIPE = { fr: "fr", en: "en", it: "it", de: "de", es: "es", co: "fr" };
+/* Les mots écrits sur la page de paiement Stripe (le corse suit le français). */
+const MOTS = {
+  fr: { complete: "Formule complète", decouverte: "Formule découverte", adulte: "adulte", enfant: "enfant de 7 à 12 ans", personne: "par personne", seance: "Séance du {jour} à {heure}", petits: "{n} enfant(s) de moins de 7 ans : gratuit" },
+  en: { complete: "Full experience", decouverte: "Discovery experience", adulte: "adult", enfant: "child aged 7 to 12", personne: "per person", seance: "Show on {jour} at {heure}", petits: "{n} child(ren) under 7: free" },
+  it: { complete: "Formula completa", decouverte: "Formula scoperta", adulte: "adulto", enfant: "bambino da 7 a 12 anni", personne: "a persona", seance: "Proiezione di {jour} alle {heure}", petits: "{n} bambino/i sotto i 7 anni: gratis" },
+  de: { complete: "Komplettangebot", decouverte: "Entdeckerangebot", adulte: "Erwachsener", enfant: "Kind von 7 bis 12 Jahren", personne: "pro Person", seance: "Vorstellung am {jour} um {heure}", petits: "{n} Kind(er) unter 7 Jahren: kostenlos" },
+  es: { complete: "Fórmula completa", decouverte: "Fórmula descubrimiento", adulte: "adulto", enfant: "niño de 7 a 12 años", personne: "por persona", seance: "Sesión del {jour} a las {heure}", petits: "{n} niño(s) menor(es) de 7 años: gratis" },
+};
 const PERIODE_MAX = 400;               // jours
 const PLACES_MAX = 200;
 const CORPS_PUBLIC = 4 * 1024;         // taille maximale d'un envoi, en octets
@@ -143,10 +179,11 @@ async function listeSeances(url, env) {
       WHERE s.ouverte = 1 AND s.jour BETWEEN ?2 AND ?3 AND (s.jour > ?4 OR s.heure > ?5)
       ORDER BY s.jour, s.heure`
   ).bind(maintenant(), de, a, ici.jour, ici.minutes).all();
-  return json({ de, a, tarifs: TARIFS, seances: results.map(seancePublique) }, 200, { "Cache-Control": "public, max-age=30" });
+  // « paiement » dit à la page si Stripe est branché, pour qu'elle n'annonce pas « sans paiement » à tort.
+  return json({ de, a, tarifs: TARIFS, paiement: env.STRIPE_CLE ? "stripe" : "a-brancher", seances: results.map(seancePublique) }, 200, { "Cache-Control": "public, max-age=30" });
 }
 
-async function creerReservation(request, env) {
+async function creerReservation(request, env, url) {
   const c = await lireCorps(request, CORPS_PUBLIC);
   const fautes = [];
   if (!entier(c.seance_id, 1, Number.MAX_SAFE_INTEGER)) fautes.push("Choisissez une séance.");
@@ -170,7 +207,8 @@ async function creerReservation(request, env) {
   const personnes = adultes + enfants + petits;
   const tarif = TARIFS[c.formule];
   const montant = adultes * tarif.adulte + enfants * tarif.enfant;   // calculé ici, jamais envoyé par le client
-  const t = maintenant(), expire = t + ATTENTE_S, ici = iciMaintenant();
+  const avecStripe = !!env.STRIPE_CLE;
+  const t = maintenant(), expire = t + (avecStripe ? ATTENTE_STRIPE_S : ATTENTE_S), ici = iciMaintenant();
 
   /* Le contrôle des places et l'écriture se font dans UNE requête : la ligne n'est écrite que si la séance
      existe, est ouverte, propose la formule, n'est pas passée et qu'il reste assez de places.
@@ -198,20 +236,282 @@ async function creerReservation(request, env) {
     throw new Refus(409, libres ? `Il ne reste que ${libres} place${libres > 1 ? "s" : ""} à cette séance.` : "Cette séance est complète.", { libres });
   }
 
-  /* ICI VIENDRA STRIPE CHECKOUT (pas encore fait) :
-     1. créer une session Stripe Checkout (compte Stripe du client, clé dans les secrets Cloudflare, jamais ici)
-        avec le montant calculé ci-dessus, l'e-mail, la langue, et l'identifiant de la réservation en « client_reference_id » ;
-     2. écrire son identifiant dans reservations.stripe_session ;
-     3. renvoyer l'adresse de paiement à la page à la place de « a-brancher ».
-     Le webhook Stripe (une route POST /api/stripe, signature vérifiée avec le secret du webhook) passera ensuite
-     la réservation de « attente » à « payee » (checkout.session.completed), ou la laissera expirer.
-     À régler à ce moment-là : Stripe ne laisse pas une session de paiement expirer avant 30 minutes (à vérifier),
-     alors que les places ne sont gardées que 15 minutes ; il faudra donc soit garder 30 minutes, soit, à l'arrivée
-     d'un paiement après l'expiration, revérifier les places (même requête atomique) et rembourser s'il n'y en a plus. */
+  const seance = await env.DB.prepare(`SELECT jour, heure FROM seances WHERE id = ?1`).bind(c.seance_id).first();
+  const reservation = { id: ligne.id, seance_id: c.seance_id, jour: seance?.jour, heure: seance?.heure, formule: c.formule, adultes, enfants, petits, statut: "attente", expire, montant, langue };
+  if (!avecStripe) return json({ reservation, paiement: "a-brancher" }, 201);
+
+  /* Stripe est branché : on ouvre une session de paiement. Si Stripe refuse ou ne répond pas, la réservation est
+     annulée tout de suite (ses places sont rendues) et la page reçoit une erreur 502. */
+  let session;
+  try {
+    session = await stripe(env, url, "POST", "/v1/checkout/sessions",
+      corpsSession({ ...reservation, email, cree: t }, url.origin), `resa-${ligne.id}-${t}`);
+    if (typeof session.id !== "string" || !/^cs_[A-Za-z0-9_]{6,250}$/.test(session.id) || !adressePaiement(session.url, env, url)) {
+      throw new ErreurStripe("réponse de Stripe incomplète");
+    }
+    await env.DB.prepare(`UPDATE reservations SET stripe_session = ?2 WHERE id = ?1`).bind(ligne.id, session.id).run();
+  } catch (e) {
+    await env.DB.prepare(`UPDATE reservations SET statut = 'annulee' WHERE id = ?1 AND statut = 'attente'`).bind(ligne.id).run();
+    console.error("Stripe, ouverture du paiement :", e instanceof ErreurStripe ? e.message : "erreur du serveur : " + (e && e.message));
+    throw new Refus(502, "Le paiement n'a pas pu être ouvert. Vos places n'ont pas été gardées et rien n'a été débité. Réessayez dans un instant.");
+  }
+  return json({ reservation, paiement: "stripe", url: session.url, session: session.id }, 201);
+}
+
+// ---------- Stripe ----------
+/* Une erreur venue de Stripe. Son message ne contient jamais de clé : seulement le code HTTP et le code d'erreur de Stripe. */
+class ErreurStripe extends Error {
+  constructor(message, code, public_) { super(message); this.codeStripe = code; this.pourGerant = public_; }
+}
+
+/* L'adresse de Stripe. Le faux Stripe de l'essai n'est écouté que sur l'ordinateur lui-même (même garde que la gestion). */
+function adresseStripe(env, url) {
+  return essaiLocal(env, url) && env.STRIPE_API ? String(env.STRIPE_API).replace(/\/+$/, "") : STRIPE_VRAI;
+}
+
+/* La page de paiement doit être chez Stripe, en https (ou chez le faux Stripe pendant l'essai local). */
+function adressePaiement(adresse, env, url) {
+  if (typeof adresse !== "string" || adresse.length > 2000) return false;
+  let u;
+  try { u = new URL(adresse); } catch { return false; }
+  if (essaiLocal(env, url) && env.STRIPE_API) return u.origin === new URL(adresseStripe(env, url)).origin;
+  return u.protocol === "https:";
+}
+
+/* Un appel à Stripe. « corps » est une liste de paires [nom, valeur], envoyée en application/x-www-form-urlencoded.
+   « cle » (Idempotency-Key) : si la même demande part deux fois, Stripe ne la fait qu'une fois. */
+async function stripe(env, url, methode, chemin, corps, cle) {
+  const entetes = { Authorization: "Bearer " + env.STRIPE_CLE };
+  let envoi;
+  if (corps) {
+    entetes["Content-Type"] = "application/x-www-form-urlencoded";
+    envoi = new URLSearchParams(corps).toString();
+  }
+  if (cle) entetes["Idempotency-Key"] = cle;
+  let r, d = null;
+  try {
+    r = await fetch(adresseStripe(env, url) + chemin, { method: methode, headers: entetes, body: envoi, signal: AbortSignal.timeout(STRIPE_DELAI_MS) });
+    d = await r.json().catch(() => null);
+  } catch {
+    throw new ErreurStripe("Stripe ne répond pas");            // jamais le détail : il pourrait contenir l'en-tête envoyé
+  }
+  if (!r.ok || !d || typeof d !== "object") {
+    const code = d && d.error && typeof d.error.code === "string" ? d.error.code.slice(0, 60) : "";
+    const type = d && d.error && typeof d.error.type === "string" ? d.error.type.slice(0, 40) : "";
+    const texte = d && d.error && typeof d.error.message === "string" ? d.error.message.replace(/\b[rs]k_[A-Za-z0-9_*]+/g, "…").slice(0, 300) : "";
+    throw new ErreurStripe(`Stripe a répondu ${r.status} ${type} ${code}`.trim(), code, texte);
+  }
+  return d;
+}
+
+const jourEcrit = (jour, langue) => {
+  try { return new Intl.DateTimeFormat(langue, { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date(jour + "T00:00:00Z")); }
+  catch { return jour; }
+};
+const heureEcrite = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+
+/* Le corps de la demande « créer une session Checkout ». Tous les montants viennent d'ici (TARIFS), jamais du navigateur. */
+function corpsSession(r, origine) {
+  const langue = LANGUE_STRIPE[r.langue] || "fr", mots = MOTS[langue], tarif = TARIFS[r.formule];
+  const quand = mots.seance.replace("{jour}", jourEcrit(r.jour, langue)).replace("{heure}", heureEcrite(r.heure));
+  // les moins de 7 ans ne paient pas : pas de ligne, mais ils sont rappelés dans la description
+  const detail = quand + (r.petits ? " · " + mots.petits.replace("{n}", r.petits) : "");
+  const retour = `${origine}${PAGE_RETOUR}?${RETOUR_ESSAI}lang=${r.langue}&retour=`;
+  const p = [
+    ["mode", "payment"],
+    ["locale", langue],
+    ["customer_email", r.email],
+    ["client_reference_id", String(r.id)],
+    ["metadata[reservation_id]", String(r.id)],
+    ["payment_intent_data[metadata][reservation_id]", String(r.id)],
+    ["expires_at", String(r.cree + STRIPE_SESSION_S)],
+    ["success_url", retour + "ok&session={CHECKOUT_SESSION_ID}"],
+    ["cancel_url", retour + "annule&reservation=" + r.id],
+  ];
+  const memeTarif = tarif.adulte === tarif.enfant;
+  const lignes = [[r.adultes, tarif.adulte, memeTarif ? mots.personne : mots.adulte], [r.enfants, tarif.enfant, memeTarif ? mots.personne : mots.enfant]];
+  let i = 0;
+  for (const [nombre, prix, qui] of lignes) {
+    if (!nombre) continue;
+    p.push([`line_items[${i}][quantity]`, String(nombre)],
+      [`line_items[${i}][price_data][currency]`, "eur"],
+      [`line_items[${i}][price_data][unit_amount]`, String(prix)],
+      [`line_items[${i}][price_data][product_data][name]`, `${mots[r.formule]} · ${qui}`],
+      [`line_items[${i}][price_data][product_data][description]`, detail]);
+    i++;
+  }
+  return p;
+}
+
+/* Lit le corps BRUT d'un message (les octets tels que Stripe les a signés), sans jamais lire plus que « max ». */
+async function lireBrut(request, max) {
+  if (Number(request.headers.get("Content-Length") || 0) > max || !request.body) return null;
+  const lecteur = request.body.getReader(), morceaux = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lecteur.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) { await lecteur.cancel(); return null; }
+    morceaux.push(value);
+  }
+  const tout = new Uint8Array(total);
+  let pos = 0;
+  for (const m of morceaux) { tout.set(m, pos); pos += m.byteLength; }
+  return tout;
+}
+
+/* Vérifie l'en-tête « Stripe-Signature » comme le demande la documentation Stripe (« Verify webhook signatures manually ») :
+   1. on garde « t » (l'heure) et toutes les valeurs « v1 », on ignore le reste (v0, secret, destination, payload…) ;
+   2. le texte signé est « t », un point, puis le corps reçu, sans y toucher ;
+   3. signature attendue = HMAC-SHA256 de ce texte avec le secret du point de contact ;
+   4. comparaison à temps constant (crypto.subtle.verify), puis refus si l'heure est trop loin de la nôtre.
+   Exportée pour pouvoir être essayée seule (essai.mjs). */
+export async function verifierSignatureStripe(brut, entete, secret, t = maintenant()) {
+  if (typeof entete !== "string" || entete.length > 4096 || typeof secret !== "string" || !secret) return false;
+  let heure = null;
+  const signatures = [];
+  for (const morceau of entete.split(",")) {
+    const i = morceau.indexOf("=");
+    if (i < 1) continue;
+    const nom = morceau.slice(0, i).trim(), valeur = morceau.slice(i + 1).trim();
+    if (nom === "t" && /^\d{1,12}$/.test(valeur)) heure = valeur;
+    else if (nom === "v1" && /^[0-9a-f]{64}$/i.test(valeur)) signatures.push(valeur);
+  }
+  if (heure === null || !signatures.length) return false;
+  const codeur = new TextEncoder(), debut = codeur.encode(heure + ".");
+  const signe = new Uint8Array(debut.byteLength + brut.byteLength);
+  signe.set(debut, 0); signe.set(brut, debut.byteLength);
+  const cle = await crypto.subtle.importKey("raw", codeur.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["verify"]);
+  let bonne = false;
+  for (const hex of signatures.slice(0, 8)) {
+    const octets = Uint8Array.from(hex.match(/../g), (x) => parseInt(x, 16));
+    if (await crypto.subtle.verify("HMAC", cle, octets, signe)) bonne = true;      // pas d'arrêt au premier : temps égal
+  }
+  if (!bonne) return false;
+  return Math.abs(t - Number(heure)) <= TOLERANCE_WEBHOOK_S;
+}
+
+/* Un paiement confirmé par Stripe pour la session « session » (objet Checkout Session venu de Stripe, jamais du navigateur).
+   Rend "payee", "deja", "sans-place" ou "inconnue". On peut l'appeler dix fois pour le même paiement : seul le premier
+   appel change quelque chose (c'est l'état de la ligne qui protège, pas une liste d'événements déjà vus).
+
+   CAS LIMITE : le paiement arrive alors que la réservation a déjà été annulée ou a expiré (possible si le gérant l'a
+   annulée pendant que le client payait, si le client a « abandonné » dans un onglet et payé dans un autre, ou avec
+   un moyen de paiement lent). Le client a payé : on lui REND ses places s'il en reste assez, dans la même requête
+   que le contrôle (deux paiements tardifs ne peuvent pas prendre les mêmes places). S'il n'en reste pas assez, on ne
+   surcharge jamais la salle : la ligne reste « annulee », on note le paiement et alerte = 'payee-sans-place', que
+   le gérant voit en tête de sa page avec un bouton « Rembourser ». Le remboursement n'est pas automatique : c'est
+   au gérant de décider (il peut préférer appeler le client et lui proposer une autre séance). */
+async function confirmerPaiement(env, session) {
+  const paiement = typeof session.payment_intent === "string" ? session.payment_intent.slice(0, 250) : null;
+  const paye = Number.isInteger(session.amount_total) && session.amount_total >= 0 ? session.amount_total : null;
+  // Sans identifiant de paiement, on ne pourrait ni rembourser ni reconnaître un message reçu deux fois : on ne confirme pas.
+  if (!paiement) { console.error("Stripe : session payée sans identifiant de paiement, ignorée."); return "ignore"; }
+  const t = maintenant();
+  const r = await env.DB.prepare(
+    `UPDATE reservations SET statut = 'payee', stripe_paiement = ?3, paye = ?4, alerte = NULL
+      WHERE stripe_session = ?2 AND stripe_paiement IS NULL
+        AND ( (statut = 'attente' AND expire > ?1)
+           OR ( (statut = 'annulee' OR (statut = 'attente' AND expire <= ?1))
+                AND (SELECT s.places - ${PRISES} FROM seances s WHERE s.id = reservations.seance_id) >= adultes + enfants + petits ) )`
+  ).bind(t, session.id, paiement, paye).run();
+  if (r.meta.changes) return "payee";
+  // Rien n'a changé : déjà traité, ou payé sans place.
+  const la = await env.DB.prepare(`SELECT id, statut, stripe_paiement FROM reservations WHERE stripe_session = ?1`).bind(session.id).first();
+  if (!la) return "inconnue";                      // une session qui n'est pas à nous (autre usage du compte Stripe)
+  if (la.stripe_paiement || la.statut === "payee" || la.statut === "bloquee") return "deja";   // déjà enregistré (ou déjà signalé sans place)
+  await env.DB.prepare(
+    `UPDATE reservations SET statut = 'annulee', stripe_paiement = ?2, paye = ?3, alerte = 'payee-sans-place'
+      WHERE id = ?1 AND stripe_paiement IS NULL AND statut IN ('attente', 'annulee')`
+  ).bind(la.id, paiement, paye).run();
+  console.error(`Réservation ${la.id} : payée sans place, à rembourser.`);
+  return "sans-place";
+}
+
+/* La session Stripe a expiré (ou le paiement lent a échoué) : les places sont rendues, si elles étaient encore gardées. */
+async function sessionFinie(env, idSession) {
+  const r = await env.DB.prepare(`UPDATE reservations SET statut = 'annulee' WHERE stripe_session = ?1 AND statut = 'attente'`).bind(idSession).run();
+  return r.meta.changes ? "annulee" : "deja";
+}
+
+/* Applique ce que dit un objet Checkout Session de Stripe. Sert au webhook, à la page de retour et à l'abandon. */
+async function appliquerSession(env, session) {
+  if (!session || typeof session.id !== "string") return "ignore";
+  if (session.status === "expired") return sessionFinie(env, session.id);
+  // « paid » seulement : « unpaid » (paiement lent pas encore arrivé) ne confirme rien.
+  if (session.status === "complete" && session.payment_status === "paid") return confirmerPaiement(env, session);
+  return "ignore";
+}
+
+/* POST /api/stripe/webhook : Stripe nous écrit. Pas de contrôle d'origine ici (Stripe n'envoie pas d'en-tête Origin) :
+   c'est la signature qui prouve que le message vient de Stripe. */
+async function webhookStripe(request, env) {
+  if (!env.STRIPE_WEBHOOK) return json({ erreur: "Le webhook Stripe n'est pas réglé sur ce site." }, 503);
+  const brut = await lireBrut(request, CORPS_WEBHOOK);
+  if (!brut || !(await verifierSignatureStripe(brut, request.headers.get("Stripe-Signature"), String(env.STRIPE_WEBHOOK)))) {
+    return json({ erreur: "Signature refusée." }, 400);
+  }
+  let ev;
+  try { ev = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(brut)); } catch { return json({ recu: true, traite: "illisible" }); }
+  const objet = ev && ev.data && ev.data.object, type = ev && ev.type;
+  let traite = "ignore";
+  if (objet && objet.object === "checkout.session" && typeof objet.id === "string") {
+    if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
+      if (objet.payment_status === "paid") traite = await confirmerPaiement(env, objet);
+    } else if (type === "checkout.session.expired" || type === "checkout.session.async_payment_failed") {
+      traite = await sessionFinie(env, objet.id);
+    }
+  }
+  // Signature bonne : toujours 200, même pour un événement qui ne nous sert pas (sinon Stripe le renverrait pendant des jours).
+  return json({ recu: true, traite });
+}
+
+const ID_SESSION = /^cs_[A-Za-z0-9_]{6,250}$/;
+
+/* Si la réservation est encore « attente », on demande à Stripe où en est la session, pour ne pas dépendre du délai du webhook. */
+async function rattraper(env, url, idSession) {
+  if (!env.STRIPE_CLE) return;
+  try { await appliquerSession(env, await stripe(env, url, "GET", "/v1/checkout/sessions/" + encodeURIComponent(idSession))); }
+  catch (e) { console.error("Stripe, lecture d'une session :", e instanceof ErreurStripe ? e.message : "erreur du serveur"); }
+}
+
+const LIRE_ETAT = `SELECT r.id, r.statut, r.expire, r.formule, r.adultes, r.enfants, r.petits, r.montant, r.alerte, s.jour, s.heure
+                     FROM reservations r JOIN seances s ON s.id = r.seance_id WHERE r.stripe_session = ?1`;
+
+/* GET /api/reservations/etat?session=cs_… : pour la page où le client revient après avoir payé.
+   Seul celui qui a l'identifiant de la session (long, impossible à deviner) peut lire, et il ne lit aucun nom. */
+async function etatReservation(url, env) {
+  const id = url.searchParams.get("session") || "";
+  if (!ID_SESSION.test(id)) throw new Refus(400, "Identifiant de paiement mal écrit.");
+  let r;
+  try { r = await env.DB.prepare(LIRE_ETAT).bind(id).first(); }
+  catch (e) { if (/no such column/i.test(String(e && e.message))) r = null; else throw e; }   // base pas encore migrée : rien à lire
+  if (r && r.statut === "attente") { await rattraper(env, url, id); r = await env.DB.prepare(LIRE_ETAT).bind(id).first(); }
+  if (!r) throw new Refus(404, "Réservation introuvable.");
+  const expiree = r.statut === "attente" && r.expire <= maintenant();
   return json({
-    reservation: { id: ligne.id, seance_id: c.seance_id, formule: c.formule, adultes, enfants, petits, statut: "attente", expire, montant, langue },
-    paiement: "a-brancher",
-  }, 201);
+    numero: r.id, statut: expiree ? "annulee" : r.statut, jour: r.jour, heure: r.heure, formule: r.formule,
+    adultes: r.adultes, enfants: r.enfants, petits: r.petits, montant: r.montant,
+    ...(r.alerte === "payee-sans-place" ? { sans_place: true } : {}),
+  });
+}
+
+/* POST /api/reservations/abandon { "session": "cs_…" } : le client est revenu de la page de paiement sans payer.
+   On ferme la session chez Stripe (elle ne peut plus être payée), puis on rend les places. Si Stripe refuse de la
+   fermer (déjà payée, déjà expirée), on applique simplement son état réel. */
+async function abandonReservation(request, env, url) {
+  const c = await lireCorps(request, CORPS_PUBLIC);
+  if (typeof c.session !== "string" || !ID_SESSION.test(c.session)) throw new Refus(400, "Identifiant de paiement mal écrit.");
+  if (!env.STRIPE_CLE) throw new Refus(503, "Le paiement n'est pas réglé sur ce site.");
+  const la = await env.DB.prepare(`SELECT id, statut FROM reservations WHERE stripe_session = ?1`).bind(c.session).first();
+  if (!la) throw new Refus(404, "Réservation introuvable.");
+  if (la.statut === "attente") {
+    try { await appliquerSession(env, await stripe(env, url, "POST", `/v1/checkout/sessions/${encodeURIComponent(c.session)}/expire`)); }
+    catch { await rattraper(env, url, c.session); }
+  }
+  const r = await env.DB.prepare(`SELECT statut FROM reservations WHERE id = ?1`).bind(la.id).first();
+  return json({ numero: la.id, statut: r.statut });
 }
 
 // ---------- gérant : l'accès ----------
@@ -288,19 +588,29 @@ function essaiLocal(env, url) {
 async function gestionPeriode(url, env) {
   const { de, a } = periode(url, iciMaintenant().jour);
   const t = maintenant();
-  const [seances, reservations] = await env.DB.batch([
+  const lire = (plus) => env.DB.batch([
     env.DB.prepare(
       `SELECT s.id, s.jour, s.heure, s.formules, s.genre, s.places, s.ouverte, s.places - ${PRISES} AS libres
          FROM seances s WHERE s.jour BETWEEN ?2 AND ?3 ORDER BY s.jour, s.heure`
     ).bind(t, de, a),
     env.DB.prepare(
       `SELECT r.id, r.seance_id, r.origine, r.formule, r.adultes, r.enfants, r.petits, r.statut, r.expire,
-              r.nom, r.email, r.telephone, r.langue, r.montant, r.reference, r.cree,
+              r.nom, r.email, r.telephone, r.langue, r.montant, r.reference, r.cree,${plus}
               CASE WHEN r.statut IN ('payee', 'bloquee') OR (r.statut = 'attente' AND r.expire > ?1) THEN 1 ELSE 0 END AS active
          FROM reservations r JOIN seances s ON s.id = r.seance_id
         WHERE s.jour BETWEEN ?2 AND ?3 ORDER BY r.id`
     ).bind(t, de, a),
   ]);
+  /* Les colonnes du paiement (migration-2-stripe.sql). Si la base en ligne ne les a pas encore, on lit sans elles :
+     le programme continue de marcher comme avant. L'identifiant du paiement ne sort pas : seulement « remboursable ». */
+  let seances, reservations;
+  try {
+    [seances, reservations] = await lire(` r.paye, r.rembourse, r.alerte, CASE WHEN r.stripe_paiement IS NULL THEN 0 ELSE 1 END AS remboursable,`);
+  } catch (e) {
+    if (!/no such column/i.test(String(e && e.message))) throw e;
+    [seances, reservations] = await lire("");
+  }
+  for (const r of reservations.results) if ("remboursable" in r) r.remboursable = !!r.remboursable && r.rembourse == null && !!env.STRIPE_CLE;
   const par = new Map();
   for (const s of seances.results) {
     par.set(s.id, { ...s, formules: s.formules.split(","), ouverte: !!s.ouverte, reservations: [] });
@@ -424,14 +734,49 @@ async function retirerBlocage(id, env) {
   throw new Refus(409, "Ce n'est pas un blocage : pour une réservation d'un client, utilisez « annuler ».");
 }
 
-/* Annuler une réservation d'un client. Le remboursement Stripe n'est PAS fait ici (à brancher avec Stripe). */
-async function annulerReservation(id, env) {
-  const r = await env.DB.prepare(`UPDATE reservations SET statut = 'annulee' WHERE id = ?1 AND statut IN ('attente', 'payee')`).bind(id).run();
-  if (r.meta.changes) return json({ annulee: id });
-  const la = await env.DB.prepare(`SELECT statut FROM reservations WHERE id = ?1`).bind(id).first();
+/* Annuler une réservation d'un client.
+   - « attente » : annulée, places rendues ; si une session Stripe est ouverte, on la ferme pour qu'elle ne puisse plus être payée.
+   - « payee » par Stripe : on rembourse d'abord tout le paiement (POST /v1/refunds), et seulement si Stripe accepte on annule.
+     Si Stripe refuse, RIEN n'est annulé et le gérant lit pourquoi. { "sans_remboursement": true } annule sans rembourser
+     (par exemple si le remboursement a déjà été fait à la main dans Stripe).
+   - « annulee » avec l'alerte « payee-sans-place » : même route, elle rembourse et efface l'alerte.
+   La ligne est lue avec « SELECT * » : cela marche aussi sur une base qui n'a pas encore les colonnes du paiement. */
+async function annulerReservation(id, request, env, url) {
+  let c = {};
+  if ((request.headers.get("Content-Type") || "").toLowerCase().startsWith("application/json") && request.body) c = await lireCorps(request, CORPS_GERANT);
+  if (c.sans_remboursement !== undefined && typeof c.sans_remboursement !== "boolean") throw new Refus(400, "« sans_remboursement » vaut true ou false.");
+  const la = await env.DB.prepare(`SELECT * FROM reservations WHERE id = ?1`).bind(id).first();
   if (!la) throw new Refus(404, "Cette réservation n'existe pas.");
   if (la.statut === "bloquee") throw new Refus(409, "C'est un blocage : utilisez « retirer le blocage ».");
-  throw new Refus(409, "Cette réservation est déjà annulée.");
+  const aRembourser = !!la.stripe_paiement && la.rembourse == null && (la.statut === "payee" || la.alerte === "payee-sans-place");
+  if (la.statut === "annulee" && !aRembourser) throw new Refus(409, "Cette réservation est déjà annulée.");
+
+  if (aRembourser && c.sans_remboursement !== true) {
+    if (!env.STRIPE_CLE) throw new Refus(503, "Cette réservation a été payée par Stripe, mais Stripe n'est plus réglé sur ce site : le remboursement est impossible d'ici. Rien n'a été annulé.");
+    let remb;
+    try {
+      remb = await stripe(env, url, "POST", "/v1/refunds", [["payment_intent", la.stripe_paiement], ["reason", "requested_by_customer"], ["metadata[reservation_id]", String(id)]], `remb-${id}-${la.cree}`);
+    } catch (e) {
+      if (!(e instanceof ErreurStripe)) throw e;
+      console.error("Stripe, remboursement :", e.message);
+      throw new Refus(502, "Stripe a refusé le remboursement, rien n'a été annulé." + (e.pourGerant ? " Réponse de Stripe : " + e.pourGerant : " Réessayez dans un instant."), { stripe: e.codeStripe || null });
+    }
+    const montant = Number.isInteger(remb.amount) && remb.amount >= 0 ? remb.amount : (la.paye ?? la.montant);
+    await env.DB.prepare(`UPDATE reservations SET statut = 'annulee', rembourse = ?2, alerte = NULL WHERE id = ?1`).bind(id, montant).run();
+    return json({ annulee: id, rembourse: montant });
+  }
+  if (aRembourser) {
+    // annulation voulue sans remboursement ; l'alerte « sans place », s'il y en avait une, est levée par le gérant
+    await env.DB.prepare(`UPDATE reservations SET statut = 'annulee', alerte = NULL WHERE id = ?1`).bind(id).run();
+    return json({ annulee: id, rembourse: 0 });
+  }
+  const r = await env.DB.prepare(`UPDATE reservations SET statut = 'annulee' WHERE id = ?1 AND statut IN ('attente', 'payee')`).bind(id).run();
+  if (!r.meta.changes) throw new Refus(409, "Cette réservation est déjà annulée.");
+  if (la.statut === "attente" && la.stripe_session && env.STRIPE_CLE) {
+    // On ferme la page de paiement. Si cela échoue (déjà payée…), le paiement qui arriverait suit le cas limite décrit plus haut.
+    try { await stripe(env, url, "POST", `/v1/checkout/sessions/${encodeURIComponent(la.stripe_session)}/expire`); } catch { /* sans gravité */ }
+  }
+  return json({ annulee: id });
 }
 
 /* Pour l'essai local seulement : fait expirer tout de suite un panier « attente ». */
@@ -449,12 +794,18 @@ async function api(request, env, url) {
   const chemin = url.pathname.replace(/\/+$/, ""), m = request.method;
   if (!env.DB) return json({ erreur: "La base de données n'est pas branchée." }, 503);
 
+  // Avant le contrôle d'origine : Stripe n'est pas une page de ce site, c'est sa signature qui est vérifiée.
+  if (chemin === "/api/stripe/webhook") return m === "POST" ? webhookStripe(request, env) : refusMethode("POST");
+
   // Pas de CORS : une page d'un autre site ne peut rien écrire ici.
   const origine = request.headers.get("Origin");
   if (m !== "GET" && origine && origine !== url.origin) return json({ erreur: "Demande refusée : elle ne vient pas de ce site." }, 403);
 
   if (chemin === "/api/seances") return m === "GET" ? listeSeances(url, env) : refusMethode("GET");
-  if (chemin === "/api/reservations") return m === "POST" ? creerReservation(request, env) : refusMethode("POST");
+  if (chemin === "/api/reservations") return m === "POST" ? creerReservation(request, env, url) : refusMethode("POST");
+
+  if (chemin === "/api/reservations/etat") return m === "GET" ? etatReservation(url, env) : refusMethode("GET");
+  if (chemin === "/api/reservations/abandon") return m === "POST" ? abandonReservation(request, env, url) : refusMethode("POST");
 
   if (chemin === "/api/gestion" || chemin.startsWith("/api/gestion/")) {
     const refus = await accesGerant(request, env, url);
@@ -470,7 +821,7 @@ async function api(request, env, url) {
     }
     if (reste === "/blocages") return m === "POST" ? creerBlocage(request, env) : refusMethode("POST");
     if ((r = /^\/blocages\/([1-9]\d{0,14})$/.exec(reste))) return m === "DELETE" ? retirerBlocage(Number(r[1]), env) : refusMethode("DELETE");
-    if ((r = /^\/reservations\/([1-9]\d{0,14})\/annuler$/.exec(reste))) return m === "POST" ? annulerReservation(Number(r[1]), env) : refusMethode("POST");
+    if ((r = /^\/reservations\/([1-9]\d{0,14})\/annuler$/.exec(reste))) return m === "POST" ? annulerReservation(Number(r[1]), request, env, url) : refusMethode("POST");
     if (essaiLocal(env, url) && (r = /^\/essai\/expirer\/([1-9]\d{0,14})$/.exec(reste))) return m === "POST" ? essaiExpirer(Number(r[1]), env) : refusMethode("POST");
   }
   return json({ erreur: "Adresse inconnue." }, 404);

@@ -1,6 +1,7 @@
 -- La Grotte Napoléon : les tables de la base D1 (SQLite).
 -- Une seule salle de 30 places : les places d'une séance sont COMMUNES à ses formules.
 -- Les horodatages (expire, cree) sont en secondes depuis 1970 (UTC).
+-- Une base créée avant le 6 décembre 2026 n'a pas les colonnes du paiement : lui passer migration-2-stripe.sql.
 
 CREATE TABLE IF NOT EXISTS seances (
   id        INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,15 +26,20 @@ CREATE TABLE IF NOT EXISTS reservations (
   petits         INTEGER NOT NULL DEFAULT 0 CHECK (petits >= 0),    -- moins de 7 ans : gratuits, mais une place chacun
   -- attente = panier en cours de paiement ; payee ; bloquee = saisie par le gérant ; annulee
   statut         TEXT    NOT NULL CHECK (statut IN ('attente', 'payee', 'bloquee', 'annulee')),
-  expire         INTEGER,            -- pour « attente » : après cette heure, les places sont rendues
+  expire         INTEGER,            -- pour « attente » : après cette heure, les places sont rendues (15 minutes ; 36 avec Stripe)
   nom            TEXT,
   email          TEXT,
   telephone      TEXT,
   langue         TEXT,
   montant        INTEGER NOT NULL DEFAULT 0 CHECK (montant >= 0),   -- en centimes
   reference      TEXT,               -- note du gérant ou numéro de la réservation externe
-  stripe_session TEXT,
+  stripe_session TEXT,               -- la session de paiement Stripe Checkout (cs_…)
   cree           INTEGER NOT NULL,
+  -- Le paiement Stripe (ajouté le 6 décembre 2026 ; sur une base déjà créée : migration-2-stripe.sql)
+  stripe_paiement TEXT,              -- l'identifiant du paiement chez Stripe (pi_…), qui sert à rembourser
+  paye           INTEGER,            -- ce que Stripe a réellement encaissé, en centimes
+  rembourse      INTEGER,            -- ce qui a été remboursé, en centimes (vide : rien)
+  alerte         TEXT,               -- 'payee-sans-place' : payée après annulation ou expiration et plus assez de places, à rembourser
   CHECK (adultes + enfants + petits >= 1)
 );
 

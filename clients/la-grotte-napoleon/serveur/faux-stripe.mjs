@@ -34,7 +34,7 @@ export function lancerFauxStripe({ port = 8812, cle = "sk_test_factice", secretW
     refus: null,              // "sessions", "refunds" : la prochaine demande de ce genre est refusée ; "muet" : ne répond pas
     evenements: 0,
   };
-  const base = `http://localhost:${port}`;
+  const base = `http://127.0.0.1:${port}`;   // 127.0.0.1 et non « localhost » : le Worker local ne trouve pas toujours ::1
   const erreur = (res, code, type, message, codeErreur) => repondre(res, code, { error: { type, message, ...(codeErreur ? { code: codeErreur } : {}) } });
   function repondre(res, code, donnees) {
     res.writeHead(code, { "Content-Type": "application/json" });
@@ -180,5 +180,5 @@ export function lancerFauxStripe({ port = 8812, cle = "sk_test_factice", secretW
 if (process.argv[1] && import.meta.url === new URL("file://" + process.argv[1]).href) {
   const port = Number(process.env.PORT_STRIPE || 8812);
   await lancerFauxStripe({ port, cle: process.env.CLE_STRIPE || "sk_test_factice", secretWebhook: process.env.SECRET_WEBHOOK || "whsec_factice" });
-  console.log(`Faux Stripe lancé sur http://localhost:${port} (essai local seulement).`);
+  console.log(`Faux Stripe lancé sur http://127.0.0.1:${port} (essai local seulement).`);
 }

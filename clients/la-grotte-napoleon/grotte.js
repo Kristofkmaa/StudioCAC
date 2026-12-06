@@ -56,13 +56,16 @@
   let dispo = null, dispoErreur = false;
   /* ---------- le mode essai (page Réserver seulement) : « ?essai » dans l'adresse l'allume pour la visite, « ?essai=non » l'éteint.
      Les séances et les places viennent alors de notre programme (/api/seances, sur le même site) au lieu de l'ancien site, et la
-     réservation part à /api/reservations, sans paiement. Sans « ?essai », rien de tout cela ne joue. ---------- */
+     réservation part à /api/reservations. Si le serveur a Stripe (il répond "paiement": "stripe" et une adresse), le visiteur va payer
+     sur la page de Stripe puis revient ici (?retour=ok ou ?retour=annule) ; sinon rien n'est payé et la page le dit.
+     Sans « ?essai », rien de tout cela ne joue. ---------- */
   const ESSAI = (() => {
     const v = new URLSearchParams(location.search).get("essai"); let garde = false;
     try { if (v === "non") sessionStorage.removeItem("grotte-essai"); else if (v != null) sessionStorage.setItem("grotte-essai", "oui"); garde = sessionStorage.getItem("grotte-essai") === "oui"; } catch (e) {}
     return !!$("panneau") && v !== "non" && (v != null || garde);
   })();
   let numeros = {};  /* "2027-04-15 720" -> le numéro de la séance, à renvoyer pour réserver */
+  let paiementServeur = null;  /* ce que dit le serveur : "stripe" (paiement branché) ou "a-brancher" ; null tant qu'on ne sait pas */
   /* même rangement que « dispo » : les places d'une séance sont communes à ses formules, et une séance n'est rangée que sous les formules qu'elle propose */
   const lisSeances = recu => {
     if (!Array.isArray(recu.seances)) throw 0;
@@ -71,6 +74,7 @@
       numeros[s.jour + " " + s.heure] = s.id;
       for (const f of s.formules || []) if (d[f]) (d[f][s.jour] = d[f][s.jour] || {})[s.heure] = s.libres;
     }
+    paiementServeur = recu.paiement === "stripe" ? "stripe" : "a-brancher"; bandeauEssai();
     for (const f in recu.tarifs || {}) if (PRIX[f]) PRIX[f] = { adulte: recu.tarifs[f].adulte / 100, enfant: recu.tarifs[f].enfant / 100 };  /* les tarifs du serveur (en centimes) */
     return d;
   };
@@ -480,7 +484,7 @@
   }
 
   /* ---------- la réservation ---------- */
-  const etat = { ouvert: false, formule: "complete", jour: null, heure: null, adultes: 2, enfants: 0, petits: 0, paiement: "enligne", mois: null, fait: null, nom: "", tel: "", email: "", note: "", langueFilm: null, faux: {}, erreur: null, envoi: false, essaiFait: null };
+  const etat = { ouvert: false, formule: "complete", jour: null, heure: null, adultes: 2, enfants: 0, petits: 0, paiement: "enligne", mois: null, fait: null, nom: "", tel: "", email: "", note: "", langueFilm: null, faux: {}, erreur: null, envoi: false, essaiFait: null, retour: null, avis: null };
   /* la réservation se fait sur sa propre page (reserver.html) ; ailleurs, les boutons « Réserver » et les heures y mènent, avec la langue */
   const panneau = $("panneau"), enPage = !!panneau;
   function versReserver(o = {}) { const q = new URLSearchParams(o); q.set("lang", L); return "reserver.html?" + q; }
@@ -508,11 +512,15 @@
   const nbPers = () => etat.adultes + etat.enfants + etat.petits;
   function dessinePanneau() {
     const c = $("rCorps");
-    if (ESSAI && etat.essaiFait) {
-      /* mode essai, réservation enregistrée : un mot ici, et tout le détail sur le billet */
-      c.innerHTML = `<div class="resa-ok essai-ok"><h2 class="ok-titre" id="rOk" tabindex="-1">${t("r-ok")}</h2><p class="ok-texte">${t("es-ok-texte")}</p>
-        <button type="button" class="btn creux" id="rAutre">${t("es-autre")}</button></div>`;
-      $("rAutre").onclick = () => { Object.assign(etat, { essaiFait: null, heure: null, erreur: null, faux: {} }); dessinePanneau(); panneau.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); };
+    if (ESSAI && (etat.essaiFait || etat.retour)) {
+      /* mode essai, réservation enregistrée (ou payée), ou retour de la page de paiement : un mot ici, et tout le détail sur le billet */
+      const R = etat.retour || (etat.essaiFait.paye ? { titre: "es-paye-titre", texte: "es-paye-texte", bouton: "es-autre" } : { titre: "r-ok", texte: "es-ok-texte", bouton: "es-autre" });
+      c.innerHTML = `<div class="resa-ok essai-ok"><h2 class="ok-titre" id="rOk" tabindex="-1">${t(R.titre)}</h2><p class="ok-texte" role="status">${t(R.texte)}</p>
+        ${R.bouton ? `<button type="button" class="btn creux" id="rAutre">${t(R.bouton)}</button>` : ""}</div>`;
+      if (R.bouton) $("rAutre").onclick = R.bouton === "es-reverifier" ? () => verifiePaiement(R.session, R.garde) : () => {
+        Object.assign(etat, { essaiFait: null, retour: null, avis: null, heure: null, erreur: null, faux: {} }); nettoieAdresse();
+        dessinePanneau(); panneau.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" });
+      };
       dessineBillet(); return;
     }
     if (etat.fait) {
@@ -531,7 +539,7 @@
     const moisMin = iso(a).slice(0, 7), moisMax = iso(plus(a, 365)).slice(0, 7), hs = etat.jour ? heuresDe(etat.formule, etat.jour) : [];
     const reste = etat.heure != null ? libres(etat.jour, etat.heure) : null;
     const radio = '<i class="rond-choix" aria-hidden="true"></i>';
-    c.innerHTML = `
+    c.innerHTML = `${ESSAI && etat.avis ? `<p class="essai-avis" id="rAvis" role="status" tabindex="-1">${t(etat.avis)}</p>` : ""}
       <section class="chap"><header class="chap-tete"><span class="chap-num">I</span><h2>${t("r-ch-1")}</h2></header>
         <div class="options" id="rFormule">${["complete", "decouverte"].map(f => `<button type="button" data-f="${f}" aria-pressed="${f === etat.formule}">${radio}<span class="opt-txt"><b>${t(f === "complete" ? "f-complete" : "f-decouverte")}</b><small>${t(f === "complete" ? "fo-c-sous" : "fo-d-sous")}</small></span><span class="opt-prix">${f === "complete" ? `${euros(PRIX.complete.adulte)}<small>${euros(PRIX.complete.enfant)} ${t("r-n-enfants")}</small>` : euros(PRIX.decouverte.adulte)}</span></button>`).join("")}</div>
       </section>
@@ -554,7 +562,7 @@
       </section>
       ${ESSAI ? `<section class="chap"><header class="chap-tete"><span class="chap-num">IV</span><h2>${t("r-ch-4")}</h2></header>
         <div class="champs-ligne">${champEssai("nom", "r-nom", "text", "name", 'maxlength="80" autocapitalize="words"', true)}${champEssai("email", "r-email", "email", "email", 'maxlength="120" inputmode="email" autocapitalize="off" spellcheck="false"')}${champEssai("tel", "r-tel", "tel", "tel", 'maxlength="24" inputmode="tel"')}</div>
-        <p class="paiement-note">${t("es-note")}</p>
+        ${paiementServeur ? `<p class="paiement-note">${t(paiementServeur === "stripe" ? "es-note-paie" : "es-note")}</p>` : ""}
         <p class="erreur" id="rErreur" role="alert">${etat.erreur ? t(...etat.erreur) : ""}</p>
       </section>` : `<section class="chap"><header class="chap-tete"><span class="chap-num">IV</span><h2>${t("r-ch-4b")}</h2></header>
         <p class="paiement-note">${t("r-suite")}</p>
@@ -567,18 +575,22 @@
   function dessineBillet() {
     const convives = (f, a, e, p) => [a && `${a} ${t(f === "complete" ? "r-n-adultes" : "r-personnes").toLowerCase()}`, e && `${e} ${t("r-n-enfants")}`, p && `${p} ${t("r-n-petits")}`].filter(Boolean).join(", ");
     const mot = $("rNote"); if (mot) mot.hidden = true;
-    if (ESSAI && etat.essaiFait) {
-      /* mode essai : la confirmation, avec le total calculé par le serveur et la phrase qui dit ce qui est vrai (rien n'est payé) */
-      const f = etat.essaiFait, r = f.r;
-      $("rBillet").innerHTML = `<div><dt>${t("r-formule")}</dt><dd>${t(r.formule === "complete" ? "f-complete" : "f-decouverte")}</dd></div>
+    if (ESSAI && (etat.essaiFait || etat.retour)) {
+      /* mode essai : la confirmation, avec le total calculé par le serveur et la phrase qui dit ce qui est vrai
+         (payé seulement si le serveur l'a confirmé ; sans Stripe : rien n'est payé). Au retour du paiement, le billet
+         montre ce que le serveur sait de la réservation, sans bouton. */
+      const f = etat.essaiFait || etat.retour.f, r = f && f.r;
+      $("rBillet").innerHTML = !f ? "" : `<div><dt>${t("r-formule")}</dt><dd>${t(r.formule === "complete" ? "f-complete" : "f-decouverte")}</dd></div>
       <div><dt>${t("r-jour")}</dt><dd>${jourLong(new Date(f.jour + "T00:00"))}</dd></div>
       <div><dt>${t("r-heure")}</dt><dd>${heure(f.heure)}</dd></div>
       <div><dt>${t("r-personnes")}</dt><dd>${convives(r.formule, r.adultes, r.enfants, r.petits)}</dd></div>
-      <div><dt>${t("r-nom")}</dt><dd>${esc(f.nom)}</dd></div>
-      <div><dt>${t("es-numero")}</dt><dd>${esc(r.id)}</dd></div>`;
-      $("rPied").innerHTML = `<div class="total"><small>${t("r-total")}</small><b id="rTotal">${euros(r.montant / 100)}</b></div>`;
+      ${f.nom ? `<div><dt>${t("r-nom")}</dt><dd>${esc(f.nom)}</dd></div>` : ""}
+      <div><dt>${t("es-numero")}</dt><dd>${esc(r.id)}</dd></div>
+      ${f.paye ? `<div class="billet-paye"><dt>${t("es-paiement")}</dt><dd>${t("es-paye")}</dd></div>` : ""}`;
+      $("rPied").innerHTML = !f ? "" : `<div class="total"><small>${t("r-total")}</small><b id="rTotal">${euros(r.montant / 100)}</b></div>`;
       $("rBarre").innerHTML = "";
-      if (mot) { mot.textContent = t("es-ok-phrase"); mot.hidden = false; }
+      const phrase = f ? (f.note || "es-ok-phrase") : null;
+      if (mot && phrase) { mot.textContent = t(phrase); mot.hidden = false; }
       return;
     }
     const vide = `<em>${t("r-a-choisir")}</em>`, pers = convives(etat.formule, etat.adultes, etat.enfants, etat.petits);
@@ -587,7 +599,7 @@
       <div><dt>${t("r-heure")}</dt><dd>${etat.heure != null ? heure(etat.heure) : vide}</dd></div>
       <div><dt>${t("r-personnes")}</dt><dd>${pers || vide}</dd></div>
 `;
-    const bouton = id => `<button type="button" class="btn" id="${id}"${ESSAI && etat.envoi ? " disabled" : ""}>${t(ESSAI ? (etat.envoi ? "es-envoi" : "r-valider") : "r-continuer")}</button>`;
+    const bouton = id => `<button type="button" class="btn" id="${id}"${ESSAI && etat.envoi ? " disabled" : ""}>${t(ESSAI ? (etat.envoi ? "es-envoi" : paiementServeur === "stripe" ? "r-continuer" : "r-valider") : "r-continuer")}</button>`;
     $("rPied").innerHTML = `<div class="total"><small>${t("r-total")}</small><b id="rTotal">${euros(total())}</b></div>${bouton("rValider")}`;
     $("rBarre").innerHTML = `<div class="total"><small>${t("r-total")}</small><b>${euros(total())}</b></div>${bouton("rValider2")}`;
     $("rValider").onclick = valider; $("rValider2").onclick = valider;
@@ -628,11 +640,75 @@
     });
     $("rCorps").addEventListener("keydown", e => { if (e.key === "Enter" && e.target.dataset.coord) { e.preventDefault(); valider(); } });
     const b = $("essaiBandeau"); if (b) b.hidden = false;
+    bandeauEssai();
     if ($("essaiQuitter")) $("essaiQuitter").onclick = e => { e.preventDefault(); location.href = location.pathname + "?essai=non&lang=" + L; };
   }
-  /* mode essai : la réservation part à notre programme, qui recompte les places et calcule le total ; aucun paiement */
+  /* ---------- mode essai : le paiement Stripe (seulement si le serveur l'a branché) ---------- */
+  const ID_SESSION = /^cs_[A-Za-z0-9_]{6,250}$/;
+  /* le bandeau ne dit « sans paiement » que si le serveur a répondu que le paiement n'est pas branché */
+  function bandeauEssai() {
+    const s = $("essaiBandeau")?.querySelector("span"); if (!s || !ESSAI) return;
+    s.dataset.t = paiementServeur === "a-brancher" ? "es-bandeau" : "es-bandeau-paie"; s.textContent = t(s.dataset.t);
+  }
+  /* la page de paiement doit être en https (ou sur cet ordinateur, pendant un essai local) */
+  const adresseSure = u => typeof u === "string" && (/^https:\/\//.test(u) || (["localhost", "127.0.0.1"].includes(location.hostname) && /^http:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u)));
+  /* ce qu'on garde dans l'onglet avant de partir payer : le numéro, la session et le nom (pour le billet du retour) */
+  const gardePaiement = () => { try { return JSON.parse(sessionStorage.getItem("grotte-paiement")); } catch (e) { return null; } };
+  const nettoieAdresse = () => { if (new URLSearchParams(location.search).has("retour")) history.replaceState(null, "", location.pathname + "?essai&lang=" + L); };
+  const billetDe = (d, garde, plus) => ({ r: { id: d.numero, formule: d.formule, adultes: d.adultes, enfants: d.enfants, petits: d.petits, montant: d.montant }, jour: d.jour, heure: d.heure, nom: garde && garde.id === d.numero ? garde.nom : "", ...plus });
+  const montreRetour = () => { dessinePanneau(); const x = $("rOk"); if (x) x.focus({ preventScroll: true }); };
+  /* retour de la page de paiement : on demande au serveur où en est la réservation (lui seul sait si c'est payé).
+     Si elle est encore « attente » (Stripe prévient le serveur avec un petit délai), on redemande quelques fois. */
+  function verifiePaiement(session, garde, essais = [1200, 1500, 2000, 2500, 3000]) {
+    etat.retour = { titre: "es-verif-titre", texte: "es-verif-texte" }; montreRetour();
+    const encore = { titre: "es-attente-titre", bouton: "es-reverifier", session, garde };
+    const demande = reste => fetch("/api/reservations/etat?session=" + encodeURIComponent(session), { cache: "no-store" })
+      .then(r => r.json().catch(() => ({})).then(d => ({ code: r.status, d })))
+      .catch(() => ({ code: 0, d: {} }))
+      .then(({ code, d }) => {
+        if (code !== 200) { etat.retour = { ...encore, texte: "es-retour-erreur" }; return montreRetour(); }
+        if (d.statut === "payee") {
+          etat.retour = null; etat.essaiFait = billetDe(d, garde, { paye: true, note: "es-paye-phrase" });
+          try { sessionStorage.removeItem("grotte-paiement"); } catch (e) {}
+          montreRetour(); chargeSeances(() => {}, true); return;
+        }
+        if (d.statut === "attente" && reste.length) return void setTimeout(() => demande(reste.slice(1)), reste[0]);
+        if (d.statut === "attente") etat.retour = { ...encore, texte: "es-attente-texte", f: billetDe(d, garde, { note: "es-attente-texte" }) };
+        else { etat.retour = { titre: "es-nonpaye-titre", texte: d.sans_place ? "es-sans-place" : "es-expire", bouton: "es-autre" }; try { sessionStorage.removeItem("grotte-paiement"); } catch (e) {} }
+        montreRetour();
+      });
+    demande(essais);
+  }
+  /* paiement abandonné : on le dit au serveur, qui ferme la page de paiement et rend les places tout de suite.
+     Il faut la session gardée dans l'onglet (le numéro seul se devine, il ne suffit pas) ; sans elle, les places reviennent toutes seules plus tard. */
+  function abandonPaiement(garde) {
+    const fin = cle => {
+      etat.avis = cle; etat.envoi = false; try { sessionStorage.removeItem("grotte-paiement"); } catch (e) {}
+      nettoieAdresse(); redessine(); const x = $("rAvis"); if (x) { x.focus({ preventScroll: true }); x.scrollIntoView({ block: "center", behavior: "auto" }); }
+      chargeSeances(redessine, true);
+    };
+    if (!garde || !ID_SESSION.test(garde.session || "")) return fin("es-abandon-tard");
+    fetch("/api/reservations/abandon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ session: garde.session }) })
+      .then(r => r.json().catch(() => ({})).then(d => ({ code: r.status, d })))
+      .catch(() => ({ code: 0, d: {} }))
+      .then(({ code, d }) => {
+        if (code === 200 && d.statut === "payee") { etat.envoi = false; return verifiePaiement(garde.session, garde); }  /* payé entre-temps (autre onglet) */
+        fin(code === 200 && d.statut === "annulee" ? "es-abandon" : "es-abandon-tard");
+      });
+  }
+  function retourPaiement(q) {
+    const garde = gardePaiement();
+    if (q.get("retour") === "ok" && ID_SESSION.test(q.get("session") || "")) verifiePaiement(q.get("session"), garde);
+    else if (q.get("retour") === "annule") abandonPaiement(garde && String(garde.id) === q.get("reservation") ? garde : null);
+  }
+  /* revenu de la page de paiement par le bouton « retour » du navigateur, la page étant restée en mémoire : c'est un abandon */
+  if (enPage && ESSAI) addEventListener("pageshow", e => { if (e.persisted && etat.envoi) abandonPaiement(gardePaiement()); });
+
+  /* mode essai : la réservation part à notre programme, qui recompte les places et calcule le total ;
+     il répond soit « a-brancher » (aucun paiement), soit « stripe » avec l'adresse de la page de paiement */
   function validerEssai() {
     if (etat.envoi) return;
+    etat.avis = null;
     const dire = (k, n) => { etat.erreur = [k, n]; redessine(); $("rErreur").scrollIntoView({ block: "center", behavior: calme ? "auto" : "smooth" }); };
     etat.erreur = null; etat.faux = {};
     if (!etat.jour) return dire("r-err-jour");
@@ -654,8 +730,13 @@
       .then(r => r.json().catch(() => ({})).then(d => ({ code: r.status, d })))
       .catch(() => ({ code: 0, d: {} }))
       .then(({ code, d }) => {
+        if (code === 201 && d.reservation && d.paiement === "stripe" && adresseSure(d.url)) {
+          /* le paiement est branché : on part payer chez Stripe (le bouton reste sur « Envoi… » pendant le départ) */
+          try { sessionStorage.setItem("grotte-paiement", JSON.stringify({ id: d.reservation.id, session: d.session, nom })); } catch (e) {}
+          location.href = d.url; return;
+        }
         etat.envoi = false;
-        if (code === 201 && d.reservation) {
+        if (code === 201 && d.reservation && d.paiement !== "stripe") {
           etat.essaiFait = { r: d.reservation, jour, heure: h, nom };
           dessinePanneau(); panneau.scrollIntoView({ behavior: calme ? "auto" : "smooth", block: "start" }); $("rOk").focus({ preventScroll: true });
           chargeSeances(() => {}, true);  /* les places à jour pour une autre réservation */
@@ -663,7 +744,7 @@
         }
         /* refusé : on dit pourquoi, et on relit les places */
         const n = code === 409 && typeof d.libres === "number" ? d.libres : null;
-        const err = n != null ? [n > 1 ? "r-trop" : n ? "es-une" : "es-complet", n] : code === 404 || code === 409 ? ["es-err-seance"] : code === 400 ? ["es-err-donnees"] : ["es-err-serveur"];
+        const err = n != null ? [n > 1 ? "r-trop" : n ? "es-une" : "es-complet", n] : code === 404 || code === 409 ? ["es-err-seance"] : code === 400 ? ["es-err-donnees"] : code === 502 ? ["es-err-paiement"] : ["es-err-serveur"];
         chargeSeances(() => { if (etat.heure != null && !libres(etat.jour, etat.heure)) etat.heure = null; dire(...err); }, true);
       });
   }
@@ -694,6 +775,7 @@
     if (/^\d{4}-\d\d-\d\d$/.test(q.get("jour") || "") && q.get("jour") >= iso(auj())) o.jour = q.get("jour");
     if (ESSAI ? /^\d{1,4}$/.test(q.get("heure") || "") : toutes.includes(+q.get("heure"))) o.heure = +q.get("heure");
     ouvrir(o);
+    if (ESSAI && q.has("retour")) retourPaiement(q);
     (ESSAI ? chargeSeances : chargeDispo)(() => {
       /* en essai : une heure donnée dans l'adresse peut n'exister que pour l'autre formule */
       if (ESSAI && dispo && etat.jour && etat.heure != null && !libres(etat.jour, etat.heure)) { const f = etat.formule === "complete" ? "decouverte" : "complete"; if (libres(etat.jour, etat.heure, f)) { etat.formule = f; if (f === "decouverte") { etat.adultes += etat.enfants; etat.enfants = 0; } } }

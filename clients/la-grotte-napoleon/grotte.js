@@ -656,7 +656,10 @@
   const gardePaiement = () => { try { return JSON.parse(sessionStorage.getItem("grotte-paiement")); } catch (e) { return null; } };
   const nettoieAdresse = () => { if (new URLSearchParams(location.search).has("retour")) history.replaceState(null, "", location.pathname + "?essai&lang=" + L); };
   const billetDe = (d, garde, plus) => ({ r: { id: d.numero, formule: d.formule, adultes: d.adultes, enfants: d.enfants, petits: d.petits, montant: d.montant }, jour: d.jour, heure: d.heure, nom: garde && garde.id === d.numero ? garde.nom : "", ...plus });
-  const montreRetour = () => { dessinePanneau(); const x = $("rOk"); if (x) x.focus({ preventScroll: true }); };
+  /* on arrive d'une autre page (celle du paiement) : la page se remet d'elle-même tout en haut au chargement ; on descend
+     donc jusqu'à la réponse après elle (deux images plus tard), et on lui dit de ne plus remonter */
+  const vaVoir = (el, bloc) => { bouge = true; requestAnimationFrame(() => requestAnimationFrame(() => el.scrollIntoView({ block: bloc, behavior: "auto" }))); };
+  const montreRetour = () => { dessinePanneau(); const x = $("rOk"); if (x) x.focus({ preventScroll: true }); vaVoir($("resa") || panneau, "start"); };
   /* retour de la page de paiement : on demande au serveur où en est la réservation (lui seul sait si c'est payé).
      Si elle est encore « attente » (Stripe prévient le serveur avec un petit délai), on redemande quelques fois. */
   function verifiePaiement(session, garde, essais = [1200, 1500, 2000, 2500, 3000]) {
@@ -684,7 +687,7 @@
   function abandonPaiement(garde) {
     const fin = cle => {
       etat.avis = cle; etat.envoi = false; try { sessionStorage.removeItem("grotte-paiement"); } catch (e) {}
-      nettoieAdresse(); redessine(); const x = $("rAvis"); if (x) { x.focus({ preventScroll: true }); x.scrollIntoView({ block: "center", behavior: "auto" }); }
+      nettoieAdresse(); redessine(); const x = $("rAvis"); if (x) { x.focus({ preventScroll: true }); vaVoir($("resa") || x, "start"); }
       chargeSeances(redessine, true);
     };
     if (!garde || !ID_SESSION.test(garde.session || "")) return fin("es-abandon-tard");
